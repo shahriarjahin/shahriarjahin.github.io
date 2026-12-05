@@ -86,17 +86,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabButtons = [...document.querySelectorAll('.tab-btn')];
     const tabPanels = [...document.querySelectorAll('.timeline-list[data-panel]')];
 
-    tabButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const target = btn.dataset.tab;
-            tabButtons.forEach((b) => {
-                const active = b === btn;
-                b.classList.toggle('active', active);
-                b.setAttribute('aria-selected', String(active));
-            });
-            tabPanels.forEach((panel) => {
-                panel.hidden = panel.dataset.panel !== target;
-            });
+    const activateTab = (btn) => {
+        const target = btn.dataset.tab;
+        tabButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+        });
+        tabPanels.forEach((panel) => {
+            panel.hidden = panel.dataset.panel !== target;
+        });
+    };
+
+    tabButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => activateTab(btn));
+        btn.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            e.preventDefault();
+            const nextIdx =
+                e.key === 'ArrowRight'
+                    ? (idx + 1) % tabButtons.length
+                    : (idx - 1 + tabButtons.length) % tabButtons.length;
+            activateTab(tabButtons[nextIdx]);
+            tabButtons[nextIdx].focus();
         });
     });
 
@@ -105,30 +117,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxCaption = document.getElementById('lightboxCaption');
     const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+    const lightboxTriggers = [...document.querySelectorAll('[data-lightbox]')];
+    let currentLightboxIdx = -1;
+    let lastFocusedEl = null;
 
-    const openLightbox = (src, alt, caption) => {
-        if (!lightbox || !lightboxImg) return;
-        lightboxImg.src = src;
-        lightboxImg.alt = alt || caption || '';
-        if (lightboxCaption) lightboxCaption.textContent = caption || alt || '';
+    const showLightboxAt = (index) => {
+        if (!lightbox || !lightboxImg || lightboxTriggers.length === 0) return;
+        currentLightboxIdx = (index + lightboxTriggers.length) % lightboxTriggers.length;
+        const trigger = lightboxTriggers[currentLightboxIdx];
+        const img = trigger.querySelector('img');
+        if (!img) return;
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt || trigger.dataset.caption || '';
+        if (lightboxCaption) lightboxCaption.textContent = trigger.dataset.caption || img.alt || '';
+    };
+
+    const openLightbox = (index) => {
+        lastFocusedEl = document.activeElement;
+        showLightboxAt(index);
         lightbox.classList.add('open');
         lightbox.setAttribute('aria-hidden', 'false');
+        lightboxClose?.focus();
     };
 
     const closeLightbox = () => {
-        if (!lightbox) return;
+        if (!lightbox || !lightbox.classList.contains('open')) return;
         lightbox.classList.remove('open');
         lightbox.setAttribute('aria-hidden', 'true');
+        lastFocusedEl?.focus();
     };
 
-    document.querySelectorAll('[data-lightbox]').forEach((trigger) => {
-        trigger.addEventListener('click', () => {
-            const img = trigger.querySelector('img');
-            if (!img) return;
-            openLightbox(img.src, img.alt, trigger.dataset.caption || img.alt);
-        });
+    lightboxTriggers.forEach((trigger, idx) => {
+        trigger.addEventListener('click', () => openLightbox(idx));
     });
 
+    lightboxPrev?.addEventListener('click', () => showLightboxAt(currentLightboxIdx - 1));
+    lightboxNext?.addEventListener('click', () => showLightboxAt(currentLightboxIdx + 1));
     lightboxClose?.addEventListener('click', closeLightbox);
     lightbox?.addEventListener('click', (e) => {
         if (e.target === lightbox) closeLightbox();
@@ -137,6 +163,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') {
             closeLightbox();
             closeMobileNav();
+        } else if (lightbox?.classList.contains('open') && e.key === 'ArrowLeft') {
+            showLightboxAt(currentLightboxIdx - 1);
+        } else if (lightbox?.classList.contains('open') && e.key === 'ArrowRight') {
+            showLightboxAt(currentLightboxIdx + 1);
         }
     });
 

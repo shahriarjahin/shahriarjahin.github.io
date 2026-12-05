@@ -403,40 +403,6 @@ button {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 36px;
-}
-
-.hero-pillars {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-}
-
-.pillar-card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    box-shadow: var(--shadow-sm);
-    transition: transform var(--transition), border-color var(--transition);
-}
-
-.pillar-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-strong);
-}
-
-.pillar-card h3 {
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 4px;
-}
-
-.pillar-card p {
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: var(--text-muted);
 }
 
 /* Hero Portrait Card */
@@ -698,8 +664,8 @@ button {
    ========================================================================== */
 .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
 }
 
 .gallery-card {
@@ -1089,6 +1055,22 @@ button {
     padding: 14px 20px;
 }
 
+.lightbox-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.footer-top {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.footer-top:hover {
+    color: var(--primary);
+}
+
 .lightbox-caption {
     font-size: 0.95rem;
     font-weight: 600;
@@ -1140,7 +1122,6 @@ button {
         padding: 36px 0 48px;
     }
 
-    .hero-pillars,
     .focus-bento,
     .skills-grid,
     .gallery-grid {
