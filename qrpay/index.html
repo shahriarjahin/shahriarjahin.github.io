@@ -685,7 +685,7 @@
         </div>
         <div>
           <div class="brand-title">Bangla QR Pay</div>
-          <div class="brand-sub">Md. Shahriar Morshed Jahin</div>
+          <div class="brand-sub" id="brand-sub">Md. Shahriar Morshed Jahin • Janata Bank</div>
         </div>
       </div>
 
@@ -761,6 +761,25 @@
         </div>
 
         <div class="settings-scroll">
+          <!-- BANK -->
+          <div class="section-block">
+            <div class="section-header">
+              <span class="section-label">Bank Account</span>
+            </div>
+            <div class="control-group">
+              <label for="bankSelect">Select Bank</label>
+              <select id="bankSelect">
+                <option value="janata">Janata Bank</option>
+                <option value="city">City Bank (Citytouch)</option>
+                <option value="bkash">bKash (01780747676)</option>
+                <option value="sonali">Sonali Bank PLC (e-Wallet)</option>
+                <option value="rocket">DBBL / Rocket (017807476761)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
           <!-- DESIGN -->
           <div class="section-block">
             <div class="section-header">
@@ -931,6 +950,7 @@
     };
 
     const DEFAULT_CFG = {
+      bank: "janata",
       dotStyle: "rounded",
       cornerSquareStyle: "extra-rounded",
       cornerDotStyle: "dot",
@@ -984,6 +1004,7 @@
     }
 
     function syncInputsFromCfg() {
+      document.getElementById("bankSelect").value = BANK_PROFILES[cfg.bank] ? cfg.bank : "janata";
       document.getElementById("dotStyle").value = cfg.dotStyle;
       document.getElementById("cornerSquareStyle").value = cfg.cornerSquareStyle;
       document.getElementById("cornerDotStyle").value = cfg.cornerDotStyle;
@@ -1022,24 +1043,139 @@
       return crc.toString(16).toUpperCase().padStart(4, "0");
     }
 
+    const BANK_PROFILES = {
+      janata: {
+        name: "Janata Bank",
+        buildPayload(amount) {
+          const hasAmount = Boolean(amount);
+          const initMethod = hasAmount ? "010212" : "010211";
+          const amtTag = hasAmount
+            ? "54" + String(String(amount).length).padStart(2, "0") + String(amount)
+            : "";
+          return (
+            "000201" +
+            initMethod +
+            "26470009bd.com.jb0102000204013503169013520001414385" +
+            "52045111" +
+            "5303050" +
+            amtTag +
+            "5802BD" +
+            "5925MD._SHAHRIAR_MORSHED_JAHI" +
+            "6010THAKURGAON" +
+            "62410313S-B560-1449960720T1449966AB4B4E2F0D6C" +
+            "6304"
+          );
+        },
+      },
+      city: {
+        name: "City Bank",
+        buildPayload(amount) {
+          const hasAmount = Boolean(amount);
+          const initMethod = hasAmount ? "010212" : "010211";
+          const amtStr = hasAmount ? `${amount}.0` : "";
+          const amtTag = hasAmount
+            ? "54" + String(amtStr.length).padStart(2, "0") + amtStr
+            : "";
+          return (
+            "000201" +
+            initMethod +
+            amtTag +
+            "26490014bd.org.bb.npsb0102000204022503132103134446001" +
+            "52046016" +
+            "5303050" +
+            "5802BD" +
+            "5920MD. SHAHRIAR MORSHED" +
+            "6010Thakurgaon" +
+            "61045100" +
+            "62130602FT0803***" +
+            "80660014bd.org.bb.npsb0144NlzUQ0utIpF0csdctCBi3YlhcOQQW2clsaaUUkF/whOW" +
+            "81660014bd.org.bb.npsb01448jgi8VUiP47no48I7Ygzi3TXGZTIWIL8g31/Vb0ZAA==" +
+            "6304"
+          );
+        },
+      },
+      bkash: {
+        name: "bKash",
+        buildPayload(amount) {
+          const hasAmount = Boolean(amount);
+          const initMethod = hasAmount ? "010212" : "010211";
+          const amtStr = hasAmount ? `${amount}.00` : "";
+          const amtTag = hasAmount
+            ? "54" + String(amtStr.length).padStart(2, "0") + amtStr
+            : "";
+          return (
+            "000201" +
+            initMethod +
+            "26470014bd.org.bb.npsb01020202042002031101780747676" +
+            "52046016" +
+            "5303050" +
+            amtTag +
+            "5802BD" +
+            "5925MD SHAHRIAR MORSHED JAHIN" +
+            "6010Thakurgaon" +
+            "62060602FT" +
+            "80660014bd.org.bb.npsb0144rXZegAr1d8+eM1yG45eDWOhGBQZMqLQ7/WFEfc2vtIO8" +
+            "81660014bd.org.bb.npsb0144MYkiGQyGsX0gc8meeM+DiBVC44+i5y/7pNYAzgbSCg==" +
+            "6304"
+          );
+        },
+      },
+      sonali: {
+        name: "Sonali Bank PLC",
+        buildPayload(amount) {
+          const hasAmount = Boolean(amount);
+          const initMethod = hasAmount ? "010212" : "010211";
+          const amtTag = hasAmount
+            ? "54" + String(String(amount).length).padStart(2, "0") + String(amount)
+            : "";
+          return (
+            "000201" +
+            initMethod +
+            "26540017sonalibank.com.bd010200020600020003130219601000071" +
+            "52046016" +
+            "5303050" +
+            amtTag +
+            "5802BD" +
+            "5927MD. SHAHRIAR MORSHED JAHIN " +
+            "6005Dhaka" +
+            "62060602FT" +
+            "80660014bd.org.bb.npsb0144zxlBPhhWTjVy728te2H9iohKeA4jociGvXqsvinhsdVT" +
+            "81660014bd.org.bb.npsb0144F6+kKDpMzCroXSrqGJTAHmF3xCSDlm1zLLuioxotAA==" +
+            "6304"
+          );
+        },
+      },
+      rocket: {
+        name: "DBBL / Rocket",
+        holder: "Shirin Banu",
+        buildPayload(amount) {
+          const hasAmount = Boolean(amount);
+          const initMethod = hasAmount ? "010212" : "010211";
+          const amtTag = hasAmount
+            ? "54" + String(String(amount).length).padStart(2, "0") + String(amount)
+            : "";
+          return (
+            "000201" +
+            initMethod +
+            "26480014bd.org.bb.npsb010202020420010312017807476761" +
+            "80660014bd.org.bb.npsb0144HjQcDvWvHK//VjWBWpnKr4H6v+2QzU9D0JLG4roKbAEx" +
+            "81660014bd.org.bb.npsb0144Gb9e+AR458DZyEMFqXC2LpXTRPHhEyUBpBDJ7RExDg==" +
+            "52046016" +
+            "5303050" +
+            amtTag +
+            "5802BD" +
+            "5912 SHIRIN BANU" +
+            "6010THAKURGAON" +
+            "62130602FT0803***" +
+            "6304"
+          );
+        },
+      },
+    };
+
     function buildBanglaQrPayload(amount) {
-      const hasAmount = Boolean(amount);
-      const initMethod = hasAmount ? "010212" : "010211";
-      const amtTag = hasAmount
-        ? "54" + String(String(amount).length).padStart(2, "0") + String(amount)
-        : "";
-      const baseWithoutCrc =
-        "000201" +
-        initMethod +
-        "26470009bd.com.jb0102000204013503169013520001414385" +
-        "52045111" +
-        "5303050" +
-        amtTag +
-        "5802BD" +
-        "5925MD._SHAHRIAR_MORSHED_JAHI" +
-        "6010THAKURGAON" +
-        "62410313S-B560-1449960720T1449966AB4B4E2F0D6C" +
-        "6304";
+      const profile = BANK_PROFILES[cfg.bank] || BANK_PROFILES.janata;
+      const baseWithoutCrc = profile.buildPayload(amount);
       return baseWithoutCrc + crc16Ccitt(baseWithoutCrc);
     }
 
@@ -1093,6 +1229,9 @@
 
     function render() {
       const hasAmount = rawAmount.length > 0;
+      const profile = BANK_PROFILES[cfg.bank] || BANK_PROFILES.janata;
+      const holder = profile.holder || "Md. Shahriar Morshed Jahin";
+      document.getElementById("brand-sub").textContent = `${holder} • ${profile.name}`;
       amountText.textContent = hasAmount ? rawAmount : "0";
       amountText.classList.toggle("is-zero", !hasAmount);
       applyFrameUI();
@@ -1153,9 +1292,11 @@
       ctx.textAlign = "left";
       ctx.fillText("Bangla QR Pay", 36, 52);
 
+      const profile = BANK_PROFILES[cfg.bank] || BANK_PROFILES.janata;
+      const holder = profile.holder || "Md. Shahriar Morshed Jahin";
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "500 22px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Md. Shahriar Morshed Jahin", 36, 86);
+      ctx.fillText(`${holder} • ${profile.name}`, 36, 86);
 
       const banglaLogo = document.querySelector(".bangla-qr-badge");
       const payLogos = document.querySelector(".payment-logos");
@@ -1265,6 +1406,7 @@
       });
     };
 
+    bind("bankSelect", "bank");
     bind("dotStyle", "dotStyle");
     bind("cornerSquareStyle", "cornerSquareStyle");
     bind("cornerDotStyle", "cornerDotStyle");
