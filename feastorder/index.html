@@ -10,6 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --bg-cream: #fdf7ea;
@@ -732,8 +733,8 @@
 
       <div class="qr-pay-box">
         <h4>💳 পেমেন্ট করুন (Bangla QR): ৳<span id="qr-pay-amount">0</span></h4>
-        <p>যেকোনো MFS / ব্যাংক অ্যাপ (bKash, Nagad, Rocket, Bank) দিয়ে QR স্ক্যান করে পেমেন্ট করুন:</p>
-        <img src="images/bangla-qr.jpg" alt="Bangla QR Payment" />
+        <p>যেকোনো MFS / ব্যাংক অ্যাপ (bKash, Nagad, Rocket, Bank) দিয়ে নিচের QR স্ক্যান করলে ৳<span id="qr-pay-amount-inline">0</span> অটোমেটিক বসে যাবে:</p>
+        <div id="dynamic-qr-container"></div>
         <div class="form-group qr-trx-group">
           <label for="payment-trx">পেমেন্ট TrxID / শেষ ৪ ডিজিট (ঐচ্ছিক)</label>
           <input type="text" id="payment-trx" placeholder="যেমন: TrxID বা শেষ ৪ ডিজিট (যদি পেমেন্ট করে থাকেন)" />
@@ -985,6 +986,8 @@
       const sheetNote = note ? `[${selectedMeal.label}] ${note}` : `[${selectedMeal.label}]`;
 
       document.getElementById("qr-pay-amount").textContent = grandTotal;
+      document.getElementById("qr-pay-amount-inline").textContent = grandTotal;
+      renderBanglaQr(grandTotal);
       const trxInputEl = document.getElementById("payment-trx");
       trxInputEl.value = "";
 
@@ -1027,6 +1030,53 @@
         body: JSON.stringify(currentOrderPayload),
       }).catch(() => {});
     });
+
+    function crc16Ccitt(str) {
+      let crc = 0xffff;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1;
+          crc &= 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function buildBanglaQrPayload(amount) {
+      const amtStr = String(amount);
+      const amtTag = "54" + String(amtStr.length).padStart(2, "0") + amtStr;
+      const baseWithoutCrc =
+        "000201" +
+        "010212" +
+        "26470009bd.com.jb0102000204013503169013520001414385" +
+        "52045111" +
+        "5303050" +
+        amtTag +
+        "5802BD" +
+        "5925MD._SHAHRIAR_MORSHED_JAHI" +
+        "6010THAKURGAON" +
+        "62410313S-B560-1449960720T1449966AB4B4E2F0D6C" +
+        "6304";
+      return baseWithoutCrc + crc16Ccitt(baseWithoutCrc);
+    }
+
+    function renderBanglaQr(amount) {
+      const container = document.getElementById("dynamic-qr-container");
+      if (typeof qrcode !== "function") {
+        container.innerHTML = '<img src="images/bangla-qr.jpg" alt="Bangla QR Payment" />';
+        return;
+      }
+      const payload = buildBanglaQrPayload(amount);
+      const qr = qrcode(0, "M");
+      qr.addData(payload);
+      qr.make();
+      container.innerHTML = qr.createImgTag(5, 8);
+      const img = container.querySelector("img");
+      if (img) {
+        img.alt = `Bangla QR for ৳${amount}`;
+      }
+    }
 
     function editOrder() {
       reviewViewEl.classList.add("hidden");
