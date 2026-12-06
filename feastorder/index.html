@@ -291,6 +291,7 @@
     }
 
     .form-group input,
+    .form-group select,
     .form-group textarea {
       width: 100%;
       padding: 11px 14px;
@@ -304,10 +305,73 @@
     }
 
     .form-group input:focus,
+    .form-group select:focus,
     .form-group textarea:focus {
       outline: none;
       border-color: var(--maroon);
       box-shadow: 0 0 0 3px rgba(123, 13, 22, 0.1);
+    }
+
+    .hall-rule-banner {
+      background: #fff8e6;
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      color: var(--maroon-dark);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .meal-choice-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .meal-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid #eadcc5;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .meal-choice.selected {
+      border-color: var(--maroon);
+      background: #fffaf0;
+    }
+
+    .meal-choice input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--maroon);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .meal-choice-body {
+      flex: 1;
+    }
+
+    .meal-choice-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meal-choice-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .error-msg {
@@ -540,31 +604,10 @@
 
     <!-- Order Form View -->
     <main id="order-view">
-      <section class="card">
-        <div class="section-title">🎟️ মিল সিলেক্ট করুন (Select Meal)</div>
+      <form id="order-form" novalidate>
+        <section class="card">
+          <div class="section-title">📝 আপনার তথ্য ও হল (Buyer & Hall Details)</div>
 
-        <div class="meal-option active" id="opt-bowl">
-          <div class="meal-info">
-            <h3>বাটি সহ (With Bowl)</h3>
-            <p>পার্সেল / বাটিসহ খাবার (অনলাইন অর্ডার)</p>
-            <span class="price-tag">৳70 / মিল</span>
-          </div>
-          <div class="stepper">
-            <button type="button" aria-label="Decrease With Bowl" onclick="changeQty(-1)">−</button>
-            <input type="number" id="qty-bowl" value="1" min="1" max="50" readonly />
-            <button type="button" aria-label="Increase With Bowl" onclick="changeQty(1)">+</button>
-          </div>
-        </div>
-
-        <div class="total-bar">
-          <span>মোট পরিমাণ: <span id="total-qty">1</span> টি</span>
-          <span>মোট মূল্য: ৳<span id="total-price">70</span></span>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="section-title">📝 আপনার তথ্য (Buyer Details)</div>
-        <form id="order-form" novalidate>
           <div class="form-group">
             <label for="buyer-name">আপনার নাম (Full Name) <span class="required">*</span></label>
             <input type="text" id="buyer-name" placeholder="যেমন: শাহরিয়ার জাহিন" required />
@@ -572,7 +615,19 @@
 
           <div class="form-group">
             <label for="buyer-hall">হলের নাম (Hall Name) <span class="required">*</span></label>
-            <input type="text" id="buyer-hall" placeholder="যেমন: শহীদ তাজউদ্দীন আহমদ হল" required />
+            <select id="buyer-hall" required>
+              <option value="" data-gender="">-- হল সিলেক্ট করুন (Select Hall) --</option>
+              <optgroup label="ছাত্র হল (Male Halls)">
+                <option value="Shaheed Tajuddin Ahmad Hall" data-gender="male">Shaheed Tajuddin Ahmad Hall (শহীদ তাজউদ্দীন আহমদ হল)</option>
+                <option value="Shaheed Ahsanullah Master Hall" data-gender="male">Shaheed Ahsanullah Master Hall (শহীদ আহসানউল্লাহ মাস্টার হল)</option>
+                <option value="New Male Hall" data-gender="male">New Male Hall (নিউ মেল হল)</option>
+              </optgroup>
+              <optgroup label="ছাত্রী হল (Female Halls)">
+                <option value="Ila Mitra Hall" data-gender="female">Ila Mitra Hall (ইলা মিত্র হল)</option>
+                <option value="Begum Rukeya Hall" data-gender="female">Begum Rukeya Hall (বেগম রোকেয়া হল)</option>
+                <option value="New Female Hall" data-gender="female">New Female Hall (নিউ ফিমেল হল)</option>
+              </optgroup>
+            </select>
           </div>
 
           <div class="form-group">
@@ -582,16 +637,43 @@
 
           <div class="form-group">
             <label for="buyer-note">অতিরিক্ত নোট (Optional Note)</label>
-            <textarea id="buyer-note" rows="2" placeholder="যেমন: রাত ৯টায় নেব / বিকাশ বা ক্যাশ..."></textarea>
+            <textarea id="buyer-note" rows="2" placeholder="যেমন: রাত ৯টায় নেব / বিকাশ TrxID..."></textarea>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">🎟️ মিল সিলেক্ট করুন (Select Meal)</div>
+
+          <div id="hall-rule-banner" class="hall-rule-banner">
+            অনুগ্রহ করে উপরে আপনার হল সিলেক্ট করুন — ছাত্র ও ছাত্রী হলের জন্য নিয়ম ভিন্ন।
           </div>
 
-          <div id="form-error" class="error-msg" role="alert"></div>
+          <div id="meal-choice-grid" class="meal-choice-grid"></div>
 
-          <button type="submit" class="btn btn-primary">
+          <div class="meal-option active" id="opt-qty">
+            <div class="meal-info">
+              <h3>মিলের সংখ্যা (Quantity)</h3>
+              <p id="selected-meal-summary">প্রতি মিল: ৳<span id="unit-price-label">60</span></p>
+            </div>
+            <div class="stepper">
+              <button type="button" aria-label="Decrease Quantity" onclick="changeQty(-1)">−</button>
+              <input type="number" id="qty-meal" value="1" min="1" max="50" readonly />
+              <button type="button" aria-label="Increase Quantity" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+
+          <div class="total-bar">
+            <span>মোট পরিমাণ: <span id="total-qty">1</span> টি</span>
+            <span>মোট মূল্য: ৳<span id="total-price">60</span></span>
+          </div>
+
+          <div id="form-error" class="error-msg" role="alert" style="margin-top: 12px;"></div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top: 14px;">
             অর্ডার রিভিউ করুন (Review Order) →
           </button>
-        </form>
-      </section>
+        </section>
+      </form>
     </main>
 
     <!-- Review & WhatsApp Confirmation View -->
@@ -641,17 +723,43 @@
   </div>
 
   <script>
-    const BOWL_PRICE = 70;
+    const MEAL_OPTIONS = {
+      male: [
+        {
+          id: "dine-in",
+          label: "ডাইন-ইন (Dine-in)",
+          desc: "হল ডাইনিং-এ বসে খাওয়া",
+          price: 60,
+        },
+        {
+          id: "male-bowl",
+          label: "বাটি সহ — নিজে সংগ্রহ (With Bowl - Self Pickup)",
+          desc: "বাটি সহ খাবার (নিজে এসে সংগ্রহ করতে হবে)",
+          price: 70,
+        },
+      ],
+      female: [
+        {
+          id: "female-delivery",
+          label: "বাটি সহ ডেলিভারি (With Bowl - Delivery)",
+          desc: "ছাত্রী হলে খাবার পৌঁছে দেওয়া হবে",
+          price: 70,
+        },
+      ],
+    };
 
     // Jahin's WhatsApp number with Bangladesh country code (88)
     const WHATSAPP_NUMBER = "8801780747676";
     const SHEET_WEBHOOK_URL =
       "https://script.google.com/macros/s/AKfycbz9BK8HYzgrFJaBKubLhAoH6VADu7dKYabQKh23oi_l_uq7TJS28CMkWyaD2McdhcJR/exec";
 
-    const qtyBowlEl = document.getElementById("qty-bowl");
+    const hallSelectEl = document.getElementById("buyer-hall");
+    const hallRuleBannerEl = document.getElementById("hall-rule-banner");
+    const mealChoiceGridEl = document.getElementById("meal-choice-grid");
+    const qtyMealEl = document.getElementById("qty-meal");
+    const unitPriceLabelEl = document.getElementById("unit-price-label");
     const totalQtyEl = document.getElementById("total-qty");
     const totalPriceEl = document.getElementById("total-price");
-    const optBowlEl = document.getElementById("opt-bowl");
     const formErrorEl = document.getElementById("form-error");
 
     const orderViewEl = document.getElementById("order-view");
@@ -661,25 +769,90 @@
     const waSendBtnEl = document.getElementById("wa-send-btn");
     const copyToastEl = document.getElementById("copy-toast");
 
+    let selectedMeal = MEAL_OPTIONS.male[0];
     let currentMessageText = "";
     let currentOrderPayload = null;
     let orderLogged = false;
 
+    function getSelectedGender() {
+      const opt = hallSelectEl.options[hallSelectEl.selectedIndex];
+      return opt ? opt.getAttribute("data-gender") : "";
+    }
+
+    function renderMealOptions() {
+      const gender = getSelectedGender();
+
+      if (!gender) {
+        hallRuleBannerEl.textContent =
+          "অনুগ্রহ করে উপরে আপনার হল সিলেক্ট করুন — ছাত্র ও ছাত্রী হলের জন্য নিয়ম ভিন্ন।";
+        mealChoiceGridEl.innerHTML = "";
+        selectedMeal = MEAL_OPTIONS.male[0];
+        updateTotals();
+        return;
+      }
+
+      if (gender === "male") {
+        hallRuleBannerEl.textContent =
+          "ছাত্র হলের জন্য ডাইন-ইন (৳60)। বাটি সহ নিতে চাইলে ৳70/মিল এবং নিজে এসে খাবার সংগ্রহ করতে হবে।";
+      } else {
+        hallRuleBannerEl.textContent =
+          "ছাত্রী হলের জন্য বাটি সহ ডেলিভারি (৳70/মিল)।";
+      }
+
+      const options = MEAL_OPTIONS[gender];
+      if (!options.some((o) => o.id === selectedMeal.id)) {
+        selectedMeal = options[0];
+      }
+
+      mealChoiceGridEl.innerHTML = options
+        .map((opt) => {
+          const isSelected = opt.id === selectedMeal.id;
+          return `
+            <label class="meal-choice ${isSelected ? "selected" : ""}" onclick="selectMeal('${gender}', '${opt.id}')">
+              <input type="radio" name="meal-type" value="${opt.id}" ${isSelected ? "checked" : ""} />
+              <div class="meal-choice-body">
+                <div class="meal-choice-title">
+                  <span>${opt.label}</span>
+                  <span class="price-tag">৳${opt.price} / মিল</span>
+                </div>
+                <div class="meal-choice-desc">${opt.desc}</div>
+              </div>
+            </label>`;
+        })
+        .join("");
+
+      updateTotals();
+    }
+
+    function selectMeal(gender, mealId) {
+      const found = MEAL_OPTIONS[gender].find((o) => o.id === mealId);
+      if (!found) return;
+      selectedMeal = found;
+      document.querySelectorAll(".meal-choice").forEach((el) => {
+        const input = el.querySelector("input");
+        const active = input && input.value === mealId;
+        el.classList.toggle("selected", active);
+        if (input) input.checked = active;
+      });
+      updateTotals();
+    }
+
     function changeQty(delta) {
-      const next = Math.max(1, Math.min(50, Number(qtyBowlEl.value) + delta));
-      qtyBowlEl.value = next;
+      const next = Math.max(1, Math.min(50, Number(qtyMealEl.value) + delta));
+      qtyMealEl.value = next;
       updateTotals();
     }
 
     function updateTotals() {
-      const b = Number(qtyBowlEl.value);
-      const totalPrice = b * BOWL_PRICE;
-
-      totalQtyEl.textContent = b;
-      totalPriceEl.textContent = totalPrice;
-
-      optBowlEl.classList.toggle("active", b > 0);
+      const qty = Number(qtyMealEl.value);
+      const unitPrice = selectedMeal.price;
+      unitPriceLabelEl.textContent = unitPrice;
+      totalQtyEl.textContent = qty;
+      totalPriceEl.textContent = qty * unitPrice;
     }
+
+    hallSelectEl.addEventListener("change", renderMealOptions);
+    renderMealOptions();
 
     function showError(msg) {
       formErrorEl.textContent = msg;
@@ -703,30 +876,32 @@
       e.preventDefault();
       clearError();
 
-      const bowlQty = Number(qtyBowlEl.value);
+      const qty = Number(qtyMealEl.value);
       const name = document.getElementById("buyer-name").value.trim();
-      const hall = document.getElementById("buyer-hall").value.trim();
+      const hall = hallSelectEl.value.trim();
+      const gender = getSelectedGender();
       const phone = document.getElementById("buyer-phone").value.trim();
       const note = document.getElementById("buyer-note").value.trim();
 
-      if (bowlQty < 1) {
-        showError("অনুগ্রহ করে অন্তত ১টি মিল সিলেক্ট করুন।");
-        return;
-      }
       if (!name) {
         showError("অনুগ্রহ করে আপনার নাম লিখুন।");
         return;
       }
-      if (!hall) {
-        showError("অনুগ্রহ করে আপনার হলের নাম লিখুন।");
+      if (!hall || !gender) {
+        showError("অনুগ্রহ করে আপনার হলের নাম সিলেক্ট করুন।");
         return;
       }
       if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
         showError("অনুগ্রহ করে একটি সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।");
         return;
       }
+      if (qty < 1) {
+        showError("অনুগ্রহ করে অন্তত ১টি মিল সিলেক্ট করুন।");
+        return;
+      }
 
-      const grandTotal = bowlQty * BOWL_PRICE;
+      const unitPrice = selectedMeal.price;
+      const grandTotal = qty * unitPrice;
 
       const msgLines = [
         "আসসালামু আলাইকুম,",
@@ -736,8 +911,8 @@
         "• তারিখ: ৯ ডিসেম্বর ২০২৬ (রাত)",
         "",
         "*অর্ডারের বিবরণ:*",
-        "• আইটেম: বাটি সহ (With Bowl)",
-        `• পরিমাণ: ${bowlQty} টি (৳${BOWL_PRICE} × ${bowlQty})`,
+        `• ধরন: ${selectedMeal.label}`,
+        `• পরিমাণ: ${qty} টি (৳${unitPrice} × ${qty})`,
         `• *সর্বমোট মূল্য: ৳${grandTotal}*`,
         "",
         "*অর্ডারকারীর তথ্য:*",
@@ -752,13 +927,13 @@
 
       reviewItemsEl.innerHTML = `
         <tr>
-          <td>বাটি সহ (With Bowl — ৳${BOWL_PRICE})</td>
-          <td>${bowlQty} টি</td>
+          <td>${escapeHtml(selectedMeal.label)} (৳${unitPrice})</td>
+          <td>${qty} টি</td>
           <td>৳${grandTotal}</td>
         </tr>
         <tr class="total-row">
           <td>মোট (Total)</td>
-          <td>${bowlQty} টি</td>
+          <td>${qty} টি</td>
           <td>৳${grandTotal}</td>
         </tr>`;
 
@@ -770,14 +945,16 @@
         ${note ? `<p><strong>নোট:</strong> ${escapeHtml(note)}</p>` : ""}
       `;
 
+      const sheetNote = note ? `[${selectedMeal.label}] ${note}` : `[${selectedMeal.label}]`;
+
       currentMessageText = msgLines.join("\n");
       currentOrderPayload = {
         name,
         hall,
         phone,
-        qty: bowlQty,
+        qty,
         total: grandTotal,
-        note,
+        note: sheetNote,
       };
       orderLogged = false;
       waSendBtnEl.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(currentMessageText)}`;
