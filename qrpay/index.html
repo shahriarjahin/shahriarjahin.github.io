@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="QR Pay" />
   <link rel="icon" href="bangla-qr-logo.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <script src="qr-code-styling.js"></script>
   <script src="qrcode.min.js"></script>
   <style>
     :root {
@@ -57,6 +58,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
     @media (min-width: 500px) {
@@ -78,7 +80,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -87,6 +89,7 @@
       align-items: center;
       gap: 9px;
       text-align: left;
+      min-width: 0;
     }
 
     .brand-icon {
@@ -115,20 +118,31 @@
       font-size: 0.7rem;
       color: #cbd5e1;
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .share-btn {
+    .header-actions {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .share-btn,
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       font-family: inherit;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
       background: rgba(56, 189, 248, 0.22);
       color: #e0f2fe;
       border: 1px solid rgba(125, 211, 252, 0.45);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -136,14 +150,24 @@
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
-    .share-btn:active {
-      background: rgba(56, 189, 248, 0.35);
-      transform: scale(0.96);
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
     }
 
-    .share-btn svg {
-      width: 14px;
-      height: 14px;
+    .share-btn:active,
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .share-btn svg,
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
     }
 
@@ -204,10 +228,61 @@
       flex-shrink: 0;
     }
 
-    .qr-box {
-      width: min(88vw, 44dvh, 360px);
-      aspect-ratio: 1 / 1;
+    .qr-frame-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 16px;
+      transition: all 0.15s ease;
+    }
+
+    .qr-frame-wrap.frame-simple {
+      border: 5px solid var(--frame-color, #6366f1);
+      padding: 6px;
+      background: #fff;
+    }
+
+    .qr-frame-wrap.frame-rounded {
+      border: 5px solid var(--frame-color, #6366f1);
+      border-radius: 20px;
       padding: 8px;
+      background: #fff;
+    }
+
+    .qr-frame-wrap.frame-banner {
+      border: 4px solid var(--frame-color, #6366f1);
+      border-radius: 16px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .qr-frame-label {
+      display: none;
+      width: 100%;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      background: var(--frame-color, #6366f1);
+      color: var(--frame-text-color, #ffffff);
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .qr-frame-wrap.frame-banner .qr-frame-label {
+      border-radius: 0;
+      margin-top: 0;
+    }
+
+    .qr-frame-wrap.has-label .qr-frame-label {
+      display: block;
+    }
+
+    .qr-box {
+      width: min(86vw, 42dvh, 340px);
+      aspect-ratio: 1 / 1;
+      padding: 6px;
       background: #fff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
@@ -215,18 +290,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
+    .qr-box canvas,
     .qr-box svg {
       width: 100% !important;
       height: 100% !important;
       aspect-ratio: 1 / 1;
       display: block;
+      object-fit: contain;
     }
 
     .amount-display {
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -268,7 +346,7 @@
 
     .key-btn {
       height: 100%;
-      min-height: 42px;
+      min-height: 40px;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       background: var(--key-bg);
@@ -309,6 +387,288 @@
       width: 20px;
       height: 20px;
     }
+
+    /* Settings Sheet Modal */
+    .settings-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .settings-overlay.hidden {
+      display: none;
+    }
+
+    .settings-sheet {
+      width: 100%;
+      max-height: 88%;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.22);
+    }
+
+    .settings-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .settings-top h2 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .settings-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-scroll {
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      text-align: left;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .section-block {
+      margin-bottom: 4px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-dark);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .control-group select,
+    .control-group input[type="text"] {
+      width: 100%;
+      height: 36px;
+      padding: 4px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--navy);
+      background: #fff;
+    }
+
+    .slider-row {
+      margin-bottom: 10px;
+    }
+
+    .slider-row label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .slider-val {
+      color: var(--navy);
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .slider-unit {
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .preset-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      cursor: pointer;
+    }
+
+    .preset-swatch.active {
+      box-shadow: 0 0 0 2.5px var(--accent);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .color-swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .color-picker-input {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .color-swatch-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .color-swatch-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .file-drop-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--navy);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      cursor: pointer;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(18px);
+    }
+
+    .frame-options.hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -328,16 +688,25 @@
           <div class="brand-sub">Md. Shahriar Morshed Jahin</div>
         </div>
       </div>
-      <button id="share-btn" type="button" class="share-btn" aria-label="Share QR Image">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-          <circle cx="18" cy="5" r="3" />
-          <circle cx="6" cy="12" r="3" />
-          <circle cx="18" cy="19" r="3" />
-          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-        </svg>
-        <span>Share</span>
-      </button>
+
+      <div class="header-actions">
+        <button id="share-btn" type="button" class="share-btn" aria-label="Share QR Image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>Share</span>
+        </button>
+        <button id="settings-btn" type="button" class="icon-btn" aria-label="QR Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.44 1.09H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <div class="card-body">
@@ -348,7 +717,10 @@
       </div>
 
       <div class="qr-stage">
-        <div id="qr-box" class="qr-box"></div>
+        <div id="qr-frame-wrap" class="qr-frame-wrap">
+          <div id="qr-box" class="qr-box"></div>
+          <div id="qr-frame-label" class="qr-frame-label">SCAN ME</div>
+        </div>
         <div class="amount-display" aria-live="polite">
           <span class="currency">৳</span>
           <span id="amount-text" class="value is-zero">0</span>
@@ -376,15 +748,580 @@
         </button>
       </div>
     </div>
+
+    <!-- Settings Bottom Sheet -->
+    <div id="settings-overlay" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-label="QR Settings">
+      <div class="settings-sheet">
+        <div class="settings-top">
+          <h2>QR Design Settings</h2>
+          <div class="settings-top-actions">
+            <button type="button" class="pill-btn" id="resetSettingsBtn">Reset</button>
+            <button type="button" class="pill-btn" id="closeSettingsBtn">Done</button>
+          </div>
+        </div>
+
+        <div class="settings-scroll">
+          <!-- DESIGN -->
+          <div class="section-block">
+            <div class="section-header">
+              <span class="section-label">Design</span>
+            </div>
+            <div class="grid-2">
+              <div class="control-group">
+                <label>Dot Pattern</label>
+                <select id="dotStyle">
+                  <option value="square">Square</option>
+                  <option value="dots">Dots</option>
+                  <option value="rounded" selected>Rounded</option>
+                  <option value="extra-rounded">Extra Rounded</option>
+                  <option value="classy">Classy</option>
+                  <option value="classy-rounded">Classy Rounded</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>Outer Corner</label>
+                <select id="cornerSquareStyle">
+                  <option value="square">Square</option>
+                  <option value="dot">Dot</option>
+                  <option value="extra-rounded" selected>Extra Rounded</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>Inner Corner</label>
+                <select id="cornerDotStyle">
+                  <option value="square">Square</option>
+                  <option value="dot" selected>Dot</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>Error Correction</label>
+                <select id="correctionLevel">
+                  <option value="L">Low (7%)</option>
+                  <option value="M">Medium (15%)</option>
+                  <option value="Q" selected>Quartile (25%)</option>
+                  <option value="H">High (30%)</option>
+                </select>
+              </div>
+            </div>
+            <div class="slider-row" style="margin-top:.9rem">
+              <label>Size <span class="slider-val" id="sizeLabel">300</span><span class="slider-unit">px</span></label>
+              <input type="range" id="qrSize" min="150" max="600" step="10" value="300" class="range-slider">
+            </div>
+            <div class="slider-row">
+              <label>Margin <span class="slider-val" id="marginLabel">16</span><span class="slider-unit">px</span></label>
+              <input type="range" id="qrMargin" min="0" max="60" step="4" value="16" class="range-slider">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- COLORS -->
+          <div class="section-block">
+            <div class="section-header">
+              <span class="section-label">Colors</span>
+            </div>
+            <div class="preset-strip" id="themePresets">
+              <button type="button" class="preset-swatch active" data-preset="classic" title="Classic" style="background:#000"></button>
+              <button type="button" class="preset-swatch" data-preset="ocean" title="Ocean" style="background:linear-gradient(135deg,#0369a1,#0c4a6e)"></button>
+              <button type="button" class="preset-swatch" data-preset="forest" title="Forest" style="background:linear-gradient(135deg,#166534,#14532d)"></button>
+              <button type="button" class="preset-swatch" data-preset="rose" title="Rose" style="background:linear-gradient(135deg,#be123c,#881337)"></button>
+              <button type="button" class="preset-swatch" data-preset="neon" title="Neon" style="background:linear-gradient(135deg,#39ff14,#00ffff)"></button>
+              <button type="button" class="preset-swatch" data-preset="gold" title="Gold" style="background:linear-gradient(135deg,#f59e0b,#d97706)"></button>
+              <button type="button" class="preset-swatch" data-preset="midnight" title="Midnight" style="background:linear-gradient(135deg,#6366f1,#a5b4fc)"></button>
+            </div>
+            <div class="color-grid">
+              <div class="color-swatch-group">
+                <input type="color" id="bgColor" value="#ffffff" class="color-picker-input">
+                <div class="color-swatch-info">
+                  <span class="color-swatch-name">Background</span>
+                  <div class="inline-check">
+                    <input type="checkbox" id="transparentBg">
+                    <label for="transparentBg">Transparent</label>
+                  </div>
+                </div>
+              </div>
+              <div class="color-swatch-group">
+                <input type="color" id="dotColor" value="#000000" class="color-picker-input">
+                <span class="color-swatch-name">Pattern</span>
+              </div>
+              <div class="color-swatch-group">
+                <input type="color" id="cornerSquareColor" value="#000000" class="color-picker-input">
+                <span class="color-swatch-name">Outer Corner</span>
+              </div>
+              <div class="color-swatch-group">
+                <input type="color" id="cornerDotColor" value="#000000" class="color-picker-input">
+                <span class="color-swatch-name">Inner Corner</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- LOGO -->
+          <div class="section-block">
+            <div class="section-header">
+              <span class="section-label">Logo</span>
+            </div>
+            <label class="file-drop-zone" for="logoUpload">
+              <span>⬆</span>
+              <span>Drop image or <u>browse</u></span>
+              <input type="file" id="logoUpload" accept="image/*" style="display:none">
+            </label>
+            <div class="grid-2" style="margin-top:.85rem">
+              <div class="slider-row">
+                <label>Size <span class="slider-val" id="logoSizeLabel">40</span><span class="slider-unit">%</span></label>
+                <input type="range" id="logoSize" min="10" max="60" step="5" value="40" class="range-slider">
+              </div>
+              <div class="slider-row">
+                <label>Margin <span class="slider-val" id="logoMarginLabel">6</span><span class="slider-unit">px</span></label>
+                <input type="range" id="logoMargin" min="0" max="20" step="2" value="6" class="range-slider">
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.75rem">
+              <div class="inline-check">
+                <input type="checkbox" id="hideDots" checked>
+                <label for="hideDots">Hide dots behind logo</label>
+              </div>
+              <button type="button" class="pill-btn danger" id="clearLogoBtn">✕ Remove</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- FRAME -->
+          <div class="section-block">
+            <div class="section-header">
+              <span class="section-label">Frame & Label</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="enableFrame">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div id="frameOptions" class="frame-options hidden">
+              <div class="grid-2">
+                <div class="control-group"><label>Frame Color</label><input type="color" id="frameColor" value="#6366f1" class="color-picker-input"></div>
+                <div class="control-group"><label>Label Text</label><input type="text" id="frameLabel" placeholder="SCAN ME"></div>
+                <div class="control-group"><label>Text Color</label><input type="color" id="frameLabelColor" value="#ffffff" class="color-picker-input"></div>
+                <div class="control-group">
+                  <label>Style</label>
+                  <select id="frameStyle">
+                    <option value="simple">Simple Border</option>
+                    <option value="banner">Bottom Banner</option>
+                    <option value="rounded">Rounded Card</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
-    const qrBox = document.getElementById("qr-box");
-    const amountText = document.getElementById("amount-text");
-    const shareBtn = document.getElementById("share-btn");
+    const SETTINGS_KEY = "qrpay_settings_v1";
+    const PRESETS = {
+      classic: { bg: "#ffffff", dot: "#000000", cs: "#000000", cd: "#000000" },
+      ocean: { bg: "#ffffff", dot: "#0369a1", cs: "#0c4a6e", cd: "#0284c7" },
+      forest: { bg: "#ffffff", dot: "#166534", cs: "#14532d", cd: "#15803d" },
+      rose: { bg: "#ffffff", dot: "#be123c", cs: "#881337", cd: "#e11d48" },
+      neon: { bg: "#0f172a", dot: "#39ff14", cs: "#00ffff", cd: "#39ff14" },
+      gold: { bg: "#ffffff", dot: "#b45309", cs: "#92400e", cd: "#d97706" },
+      midnight: { bg: "#0f172a", dot: "#a5b4fc", cs: "#6366f1", cd: "#c7d2fe" },
+    };
+
+    const DEFAULT_CFG = {
+      dotStyle: "rounded",
+      cornerSquareStyle: "extra-rounded",
+      cornerDotStyle: "dot",
+      correctionLevel: "Q",
+      qrSize: 300,
+      qrMargin: 16,
+      bgColor: "#ffffff",
+      transparentBg: false,
+      dotColor: "#000000",
+      cornerSquareColor: "#000000",
+      cornerDotColor: "#000000",
+      logoDataUrl: "",
+      logoSize: 40,
+      logoMargin: 6,
+      hideDots: true,
+      enableFrame: false,
+      frameColor: "#6366f1",
+      frameLabel: "SCAN ME",
+      frameLabelColor: "#ffffff",
+      frameStyle: "simple",
+    };
+
+    let cfg = loadConfig();
     let rawAmount = "";
     let audioCtx = null;
+    let qrStyling = null;
 
+    const qrBox = document.getElementById("qr-box");
+    const qrFrameWrap = document.getElementById("qr-frame-wrap");
+    const qrFrameLabelEl = document.getElementById("qr-frame-label");
+    const amountText = document.getElementById("amount-text");
+    const shareBtn = document.getElementById("share-btn");
+    const settingsBtn = document.getElementById("settings-btn");
+    const settingsOverlay = document.getElementById("settings-overlay");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const resetSettingsBtn = document.getElementById("resetSettingsBtn");
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        return { ...DEFAULT_CFG, ...saved };
+      } catch {
+        return { ...DEFAULT_CFG };
+      }
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg));
+      } catch {}
+    }
+
+    function syncInputsFromCfg() {
+      document.getElementById("dotStyle").value = cfg.dotStyle;
+      document.getElementById("cornerSquareStyle").value = cfg.cornerSquareStyle;
+      document.getElementById("cornerDotStyle").value = cfg.cornerDotStyle;
+      document.getElementById("correctionLevel").value = cfg.correctionLevel;
+      document.getElementById("qrSize").value = cfg.qrSize;
+      document.getElementById("sizeLabel").textContent = cfg.qrSize;
+      document.getElementById("qrMargin").value = cfg.qrMargin;
+      document.getElementById("marginLabel").textContent = cfg.qrMargin;
+      document.getElementById("bgColor").value = cfg.bgColor;
+      document.getElementById("transparentBg").checked = cfg.transparentBg;
+      document.getElementById("dotColor").value = cfg.dotColor;
+      document.getElementById("cornerSquareColor").value = cfg.cornerSquareColor;
+      document.getElementById("cornerDotColor").value = cfg.cornerDotColor;
+      document.getElementById("logoSize").value = cfg.logoSize;
+      document.getElementById("logoSizeLabel").textContent = cfg.logoSize;
+      document.getElementById("logoMargin").value = cfg.logoMargin;
+      document.getElementById("logoMarginLabel").textContent = cfg.logoMargin;
+      document.getElementById("hideDots").checked = cfg.hideDots;
+      document.getElementById("enableFrame").checked = cfg.enableFrame;
+      document.getElementById("frameOptions").classList.toggle("hidden", !cfg.enableFrame);
+      document.getElementById("frameColor").value = cfg.frameColor;
+      document.getElementById("frameLabel").value = cfg.frameLabel === "SCAN ME" ? "" : cfg.frameLabel;
+      document.getElementById("frameLabelColor").value = cfg.frameLabelColor;
+      document.getElementById("frameStyle").value = cfg.frameStyle;
+    }
+
+    function crc16Ccitt(str) {
+      let crc = 0xffff;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1;
+          crc &= 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function buildBanglaQrPayload(amount) {
+      const hasAmount = Boolean(amount);
+      const initMethod = hasAmount ? "010212" : "010211";
+      const amtTag = hasAmount
+        ? "54" + String(String(amount).length).padStart(2, "0") + String(amount)
+        : "";
+      const baseWithoutCrc =
+        "000201" +
+        initMethod +
+        "26470009bd.com.jb0102000204013503169013520001414385" +
+        "52045111" +
+        "5303050" +
+        amtTag +
+        "5802BD" +
+        "5925MD._SHAHRIAR_MORSHED_JAHI" +
+        "6010THAKURGAON" +
+        "62410313S-B560-1449960720T1449966AB4B4E2F0D6C" +
+        "6304";
+      return baseWithoutCrc + crc16Ccitt(baseWithoutCrc);
+    }
+
+    function applyFrameUI() {
+      qrFrameWrap.className = "qr-frame-wrap";
+      if (!cfg.enableFrame) return;
+      qrFrameWrap.style.setProperty("--frame-color", cfg.frameColor);
+      qrFrameWrap.style.setProperty("--frame-text-color", cfg.frameLabelColor);
+      qrFrameWrap.classList.add(`frame-${cfg.frameStyle}`);
+      const lbl = (cfg.frameLabel || "").trim();
+      if (lbl || cfg.frameStyle === "banner") {
+        qrFrameWrap.classList.add("has-label");
+        qrFrameLabelEl.textContent = lbl || "SCAN ME";
+      }
+    }
+
+    function getQrOptions(payload) {
+      return {
+        width: cfg.qrSize,
+        height: cfg.qrSize,
+        type: "canvas",
+        data: payload,
+        margin: cfg.qrMargin,
+        image: cfg.logoDataUrl || undefined,
+        qrOptions: {
+          errorCorrectionLevel: cfg.correctionLevel,
+        },
+        dotsOptions: {
+          type: cfg.dotStyle,
+          color: cfg.dotColor,
+        },
+        cornersSquareOptions: {
+          type: cfg.cornerSquareStyle,
+          color: cfg.cornerSquareColor,
+        },
+        cornersDotOptions: {
+          type: cfg.cornerDotStyle,
+          color: cfg.cornerDotColor,
+        },
+        backgroundOptions: {
+          color: cfg.transparentBg ? "transparent" : cfg.bgColor,
+        },
+        imageOptions: {
+          crossOrigin: "anonymous",
+          margin: cfg.logoMargin,
+          imageSize: cfg.logoSize / 100,
+          hideBackgroundDots: cfg.hideDots,
+        },
+      };
+    }
+
+    function render() {
+      const hasAmount = rawAmount.length > 0;
+      amountText.textContent = hasAmount ? rawAmount : "0";
+      amountText.classList.toggle("is-zero", !hasAmount);
+      applyFrameUI();
+
+      const payload = buildBanglaQrPayload(hasAmount ? rawAmount : "");
+
+      if (typeof QRCodeStyling === "function") {
+        const opts = getQrOptions(payload);
+        if (!qrStyling) {
+          qrBox.innerHTML = "";
+          qrStyling = new QRCodeStyling(opts);
+          qrStyling.append(qrBox);
+        } else {
+          qrStyling.update(opts);
+        }
+        return;
+      }
+
+      if (typeof qrcode === "function") {
+        const qr = qrcode(0, cfg.correctionLevel || "M");
+        qr.addData(payload);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      }
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function buildSharePngBlob() {
+      const hasAmount = rawAmount.length > 0;
+      const W = 720;
+      const H = 900;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const grad = ctx.createLinearGradient(0, 0, W, 112);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.6, "#1e293b");
+      grad.addColorStop(1, "#0369a1");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, 112);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 32px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Bangla QR Pay", 36, 52);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "500 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Md. Shahriar Morshed Jahin", 36, 86);
+
+      const banglaLogo = document.querySelector(".bangla-qr-badge");
+      const payLogos = document.querySelector(".payment-logos");
+      const logoY = 138;
+      if (banglaLogo && banglaLogo.complete && banglaLogo.naturalWidth) {
+        const bH = 54;
+        const bW = (banglaLogo.naturalWidth / banglaLogo.naturalHeight) * bH;
+        const pW = payLogos && payLogos.complete && payLogos.naturalWidth ? 410 : 0;
+        const totalW = bW + (pW ? 36 + pW : 0);
+        let curX = (W - totalW) / 2;
+        ctx.drawImage(banglaLogo, curX, logoY, bW, bH);
+        if (pW) {
+          curX += bW + 18;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(curX, logoY + 8, 2, bH - 16);
+          curX += 18;
+          const pH = (payLogos.naturalHeight / payLogos.naturalWidth) * pW;
+          ctx.drawImage(payLogos, curX, logoY + (bH - pH) / 2, pW, pH);
+        }
+      }
+
+      const qrSize = 480;
+      const qrX = (W - qrSize) / 2;
+      const qrY = 228;
+      ctx.fillStyle = "#f8fafc";
+      drawRoundedRect(ctx, qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 28);
+      ctx.fill();
+      ctx.strokeStyle = cfg.enableFrame ? cfg.frameColor : "#e2e8f0";
+      ctx.lineWidth = cfg.enableFrame ? 8 : 3;
+      ctx.stroke();
+
+      const qrCanvas = qrBox.querySelector("canvas");
+      if (qrCanvas) {
+        ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+      }
+
+      const amtLabel = hasAmount ? `Pay ৳${rawAmount}` : "Scan & Pay with Bangla QR";
+      ctx.fillStyle = "#e0f2fe";
+      drawRoundedRect(ctx, 140, 778, W - 280, 72, 36);
+      ctx.fill();
+      ctx.fillStyle = "#0369a1";
+      ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(amtLabel, W / 2, 826);
+
+      return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    }
+
+    shareBtn.addEventListener("click", async () => {
+      triggerHaptic(20);
+      try {
+        const blob = await buildSharePngBlob();
+        if (!blob) return;
+        const hasAmount = rawAmount.length > 0;
+        const filename = hasAmount ? `bangla-qr-${rawAmount}.png` : "bangla-qr.png";
+        const file = new File([blob], filename, { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "Bangla QR Pay",
+            text: hasAmount ? `Pay ৳${rawAmount} via Bangla QR` : "Scan to pay via Bangla QR",
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+      } catch {}
+    });
+
+    // Settings Controls Wiring
+    settingsBtn.addEventListener("click", () => {
+      triggerHaptic(15);
+      settingsOverlay.classList.remove("hidden");
+    });
+
+    closeSettingsBtn.addEventListener("click", () => {
+      settingsOverlay.classList.add("hidden");
+    });
+
+    settingsOverlay.addEventListener("click", (e) => {
+      if (e.target === settingsOverlay) settingsOverlay.classList.add("hidden");
+    });
+
+    resetSettingsBtn.addEventListener("click", () => {
+      cfg = { ...DEFAULT_CFG };
+      saveConfig();
+      syncInputsFromCfg();
+      render();
+    });
+
+    const bind = (id, key, transform = (v) => v) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        cfg[key] = el.type === "checkbox" ? el.checked : transform(el.value);
+        if (id === "qrSize") document.getElementById("sizeLabel").textContent = cfg.qrSize;
+        if (id === "qrMargin") document.getElementById("marginLabel").textContent = cfg.qrMargin;
+        if (id === "logoSize") document.getElementById("logoSizeLabel").textContent = cfg.logoSize;
+        if (id === "logoMargin") document.getElementById("logoMarginLabel").textContent = cfg.logoMargin;
+        if (id === "enableFrame") document.getElementById("frameOptions").classList.toggle("hidden", !cfg.enableFrame);
+        saveConfig();
+        render();
+      });
+    };
+
+    bind("dotStyle", "dotStyle");
+    bind("cornerSquareStyle", "cornerSquareStyle");
+    bind("cornerDotStyle", "cornerDotStyle");
+    bind("correctionLevel", "correctionLevel");
+    bind("qrSize", "qrSize", Number);
+    bind("qrMargin", "qrMargin", Number);
+    bind("bgColor", "bgColor");
+    bind("transparentBg", "transparentBg");
+    bind("dotColor", "dotColor");
+    bind("cornerSquareColor", "cornerSquareColor");
+    bind("cornerDotColor", "cornerDotColor");
+    bind("logoSize", "logoSize", Number);
+    bind("logoMargin", "logoMargin", Number);
+    bind("hideDots", "hideDots");
+    bind("enableFrame", "enableFrame");
+    bind("frameColor", "frameColor");
+    bind("frameLabel", "frameLabel");
+    bind("frameLabelColor", "frameLabelColor");
+    bind("frameStyle", "frameStyle");
+
+    document.getElementById("themePresets").addEventListener("click", (e) => {
+      const sw = e.target.closest(".preset-swatch");
+      if (!sw) return;
+      const p = PRESETS[sw.dataset.preset];
+      if (!p) return;
+      document.querySelectorAll(".preset-swatch").forEach((s) => s.classList.remove("active"));
+      sw.classList.add("active");
+      cfg.bgColor = p.bg;
+      cfg.transparentBg = false;
+      cfg.dotColor = p.dot;
+      cfg.cornerSquareColor = p.cs;
+      cfg.cornerDotColor = p.cd;
+      saveConfig();
+      syncInputsFromCfg();
+      render();
+    });
+
+    document.getElementById("logoUpload").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        cfg.logoDataUrl = String(reader.result || "");
+        saveConfig();
+        render();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("clearLogoBtn").addEventListener("click", () => {
+      cfg.logoDataUrl = "";
+      document.getElementById("logoUpload").value = "";
+      saveConfig();
+      render();
+    });
+
+    // DTMF Dial Tone + Haptics + Keypad
     const DTMF_FREQS = {
       "1": [697, 1209],
       "2": [697, 1336],
@@ -434,191 +1371,6 @@
       } catch {}
     }
 
-    function crc16Ccitt(str) {
-      let crc = 0xffff;
-      for (let i = 0; i < str.length; i++) {
-        crc ^= str.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1;
-          crc &= 0xffff;
-        }
-      }
-      return crc.toString(16).toUpperCase().padStart(4, "0");
-    }
-
-    function buildBanglaQrPayload(amount) {
-      const hasAmount = Boolean(amount);
-      const initMethod = hasAmount ? "010212" : "010211";
-      const amtTag = hasAmount
-        ? "54" + String(String(amount).length).padStart(2, "0") + String(amount)
-        : "";
-      const baseWithoutCrc =
-        "000201" +
-        initMethod +
-        "26470009bd.com.jb0102000204013503169013520001414385" +
-        "52045111" +
-        "5303050" +
-        amtTag +
-        "5802BD" +
-        "5925MD._SHAHRIAR_MORSHED_JAHI" +
-        "6010THAKURGAON" +
-        "62410313S-B560-1449960720T1449966AB4B4E2F0D6C" +
-        "6304";
-      return baseWithoutCrc + crc16Ccitt(baseWithoutCrc);
-    }
-
-    function render() {
-      const hasAmount = rawAmount.length > 0;
-      amountText.textContent = hasAmount ? rawAmount : "0";
-      amountText.classList.toggle("is-zero", !hasAmount);
-
-      if (typeof qrcode !== "function") return;
-
-      const payload = buildBanglaQrPayload(hasAmount ? rawAmount : "");
-      const qr = qrcode(0, "M");
-      qr.addData(payload);
-      qr.make();
-      qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-    }
-
-    function drawRoundedRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    async function buildSharePngBlob() {
-      const hasAmount = rawAmount.length > 0;
-      const payload = buildBanglaQrPayload(hasAmount ? rawAmount : "");
-      const qr = qrcode(0, "M");
-      qr.addData(payload);
-      qr.make();
-
-      const W = 720;
-      const H = 900;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      // Background
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      // Header bar
-      const grad = ctx.createLinearGradient(0, 0, W, 110);
-      grad.addColorStop(0, "#0f172a");
-      grad.addColorStop(0.6, "#1e293b");
-      grad.addColorStop(1, "#0369a1");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, 112);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 32px system-ui, -apple-system, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("Bangla QR Pay", 36, 52);
-
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "500 22px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Md. Shahriar Morshed Jahin", 36, 86);
-
-      // Logo strip
-      const banglaLogo = document.querySelector(".bangla-qr-badge");
-      const payLogos = document.querySelector(".payment-logos");
-      const logoY = 138;
-      if (banglaLogo && banglaLogo.complete && banglaLogo.naturalWidth) {
-        const bH = 54;
-        const bW = (banglaLogo.naturalWidth / banglaLogo.naturalHeight) * bH;
-        const pW = payLogos && payLogos.complete && payLogos.naturalWidth ? 410 : 0;
-        const totalW = bW + (pW ? 36 + pW : 0);
-        let curX = (W - totalW) / 2;
-        ctx.drawImage(banglaLogo, curX, logoY, bW, bH);
-        if (pW) {
-          curX += bW + 18;
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillRect(curX, logoY + 8, 2, bH - 16);
-          curX += 18;
-          const pH = (payLogos.naturalHeight / payLogos.naturalWidth) * pW;
-          ctx.drawImage(payLogos, curX, logoY + (bH - pH) / 2, pW, pH);
-        }
-      }
-
-      // QR frame
-      const qrSize = 500;
-      const qrX = (W - qrSize) / 2;
-      const qrY = 224;
-      ctx.fillStyle = "#f8fafc";
-      drawRoundedRect(ctx, qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 28);
-      ctx.fill();
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 18);
-      ctx.fill();
-
-      // Draw crisp QR modules
-      const count = qr.getModuleCount();
-      const pad = 26;
-      const cell = (qrSize - pad * 2) / count;
-      ctx.fillStyle = "#000000";
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (qr.isDark(r, c)) {
-            ctx.fillRect(
-              Math.floor(qrX + pad + c * cell),
-              Math.floor(qrY + pad + r * cell),
-              Math.ceil(cell),
-              Math.ceil(cell)
-            );
-          }
-        }
-      }
-
-      // Amount pill
-      const amtLabel = hasAmount ? `Pay ৳${rawAmount}` : "Scan & Pay with Bangla QR";
-      ctx.fillStyle = "#e0f2fe";
-      drawRoundedRect(ctx, 140, 778, W - 280, 72, 36);
-      ctx.fill();
-      ctx.fillStyle = "#0369a1";
-      ctx.font = "800 34px system-ui, -apple-system, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(amtLabel, W / 2, 826);
-
-      return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    }
-
-    shareBtn.addEventListener("click", async () => {
-      triggerHaptic(20);
-      try {
-        const blob = await buildSharePngBlob();
-        if (!blob) return;
-        const hasAmount = rawAmount.length > 0;
-        const filename = hasAmount ? `bangla-qr-${rawAmount}.png` : "bangla-qr.png";
-        const file = new File([blob], filename, { type: "image/png" });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: "Bangla QR Pay",
-            text: hasAmount ? `Pay ৳${rawAmount} via Bangla QR` : "Scan to pay via Bangla QR",
-          });
-        } else {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = filename;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }
-      } catch {}
-    });
-
     function pressDigit(digit) {
       if (rawAmount.length >= 6) return;
       if (rawAmount === "" && digit === "0") return;
@@ -663,11 +1415,16 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (!settingsOverlay.classList.contains("hidden")) {
+        if (e.key === "Escape") settingsOverlay.classList.add("hidden");
+        return;
+      }
       if (e.key >= "0" && e.key <= "9") pressDigit(e.key);
       else if (e.key === "Backspace") pressBack();
       else if (e.key === "Escape" || e.key === "Delete") pressClear();
     });
 
+    syncInputsFromCfg();
     render();
 
     if ("serviceWorker" in navigator) {
