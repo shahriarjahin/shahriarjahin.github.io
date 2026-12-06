@@ -542,11 +542,6 @@
           </div>
 
           <div class="form-group">
-            <label for="buyer-room">রুম নং / হল বা ডিপার্টমেন্ট (Room / Hall or Dept) <span class="required">*</span></label>
-            <input type="text" id="buyer-room" placeholder="যেমন: রুম ৩০৪ / তাজউদ্দীন হল" required />
-          </div>
-
-          <div class="form-group">
             <label for="buyer-phone">মোবাইল নম্বর (Phone Number) <span class="required">*</span></label>
             <input type="tel" id="buyer-phone" placeholder="01XXXXXXXXX" required />
           </div>
@@ -672,7 +667,6 @@
 
       const bowlQty = Number(qtyBowlEl.value);
       const name = document.getElementById("buyer-name").value.trim();
-      const room = document.getElementById("buyer-room").value.trim();
       const phone = document.getElementById("buyer-phone").value.trim();
       const note = document.getElementById("buyer-note").value.trim();
 
@@ -682,10 +676,6 @@
       }
       if (!name) {
         showError("অনুগ্রহ করে আপনার নাম লিখুন।");
-        return;
-      }
-      if (!room) {
-        showError("অনুগ্রহ করে আপনার রুম নং / হল বা ডিপার্টমেন্ট লিখুন।");
         return;
       }
       if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
@@ -703,7 +693,6 @@
         `*মোট মূল্য: ৳${grandTotal}*`,
         "------------------------",
         `নাম: ${name}`,
-        `রুম/হল: ${room}`,
         `ফোন: ${phone}`,
       ];
       if (note) {
@@ -725,7 +714,6 @@
       // Populate buyer summary
       reviewBuyerEl.innerHTML = `
         <p><strong>নাম:</strong> ${escapeHtml(name)}</p>
-        <p><strong>রুম/হল:</strong> ${escapeHtml(room)}</p>
         <p><strong>মোবাইল:</strong> ${escapeHtml(phone)}</p>
         ${note ? `<p><strong>নোট:</strong> ${escapeHtml(note)}</p>` : ""}
       `;
