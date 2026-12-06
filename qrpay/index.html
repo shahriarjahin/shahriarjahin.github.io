@@ -117,16 +117,34 @@
       font-weight: 500;
     }
 
-    .live-pill {
-      font-size: 0.68rem;
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.03em;
-      background: rgba(56, 189, 248, 0.18);
-      color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 3px 9px;
+      letter-spacing: 0.02em;
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      padding: 6px 12px;
       border-radius: 999px;
+      cursor: pointer;
       white-space: nowrap;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .share-btn:active {
+      background: rgba(56, 189, 248, 0.35);
+      transform: scale(0.96);
+    }
+
+    .share-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
     }
 
     .card-body {
@@ -310,7 +328,16 @@
           <div class="brand-sub">Md. Shahriar Morshed Jahin</div>
         </div>
       </div>
-      <span id="qr-mode-pill" class="live-pill">Static QR</span>
+      <button id="share-btn" type="button" class="share-btn" aria-label="Share QR Image">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </svg>
+        <span>Share</span>
+      </button>
     </header>
 
     <div class="card-body">
@@ -354,7 +381,7 @@
   <script>
     const qrBox = document.getElementById("qr-box");
     const amountText = document.getElementById("amount-text");
-    const qrModePill = document.getElementById("qr-mode-pill");
+    const shareBtn = document.getElementById("share-btn");
     let rawAmount = "";
     let audioCtx = null;
 
@@ -444,7 +471,6 @@
       const hasAmount = rawAmount.length > 0;
       amountText.textContent = hasAmount ? rawAmount : "0";
       amountText.classList.toggle("is-zero", !hasAmount);
-      qrModePill.textContent = hasAmount ? `Dynamic • ৳${rawAmount}` : "Static QR";
 
       if (typeof qrcode !== "function") return;
 
@@ -454,6 +480,144 @@
       qr.make();
       qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function buildSharePngBlob() {
+      const hasAmount = rawAmount.length > 0;
+      const payload = buildBanglaQrPayload(hasAmount ? rawAmount : "");
+      const qr = qrcode(0, "M");
+      qr.addData(payload);
+      qr.make();
+
+      const W = 720;
+      const H = 900;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      // Header bar
+      const grad = ctx.createLinearGradient(0, 0, W, 110);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.6, "#1e293b");
+      grad.addColorStop(1, "#0369a1");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, 112);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 32px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Bangla QR Pay", 36, 52);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "500 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Md. Shahriar Morshed Jahin", 36, 86);
+
+      // Logo strip
+      const banglaLogo = document.querySelector(".bangla-qr-badge");
+      const payLogos = document.querySelector(".payment-logos");
+      const logoY = 138;
+      if (banglaLogo && banglaLogo.complete && banglaLogo.naturalWidth) {
+        const bH = 54;
+        const bW = (banglaLogo.naturalWidth / banglaLogo.naturalHeight) * bH;
+        const pW = payLogos && payLogos.complete && payLogos.naturalWidth ? 410 : 0;
+        const totalW = bW + (pW ? 36 + pW : 0);
+        let curX = (W - totalW) / 2;
+        ctx.drawImage(banglaLogo, curX, logoY, bW, bH);
+        if (pW) {
+          curX += bW + 18;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(curX, logoY + 8, 2, bH - 16);
+          curX += 18;
+          const pH = (payLogos.naturalHeight / payLogos.naturalWidth) * pW;
+          ctx.drawImage(payLogos, curX, logoY + (bH - pH) / 2, pW, pH);
+        }
+      }
+
+      // QR frame
+      const qrSize = 500;
+      const qrX = (W - qrSize) / 2;
+      const qrY = 224;
+      ctx.fillStyle = "#f8fafc";
+      drawRoundedRect(ctx, qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 28);
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 18);
+      ctx.fill();
+
+      // Draw crisp QR modules
+      const count = qr.getModuleCount();
+      const pad = 26;
+      const cell = (qrSize - pad * 2) / count;
+      ctx.fillStyle = "#000000";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.floor(qrX + pad + c * cell),
+              Math.floor(qrY + pad + r * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+
+      // Amount pill
+      const amtLabel = hasAmount ? `Pay ৳${rawAmount}` : "Scan & Pay with Bangla QR";
+      ctx.fillStyle = "#e0f2fe";
+      drawRoundedRect(ctx, 140, 778, W - 280, 72, 36);
+      ctx.fill();
+      ctx.fillStyle = "#0369a1";
+      ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(amtLabel, W / 2, 826);
+
+      return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    }
+
+    shareBtn.addEventListener("click", async () => {
+      triggerHaptic(20);
+      try {
+        const blob = await buildSharePngBlob();
+        if (!blob) return;
+        const hasAmount = rawAmount.length > 0;
+        const filename = hasAmount ? `bangla-qr-${rawAmount}.png` : "bangla-qr.png";
+        const file = new File([blob], filename, { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "Bangla QR Pay",
+            text: hasAmount ? `Pay ৳${rawAmount} via Bangla QR` : "Scan to pay via Bangla QR",
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+      } catch {}
+    });
 
     function pressDigit(digit) {
       if (rawAmount.length >= 6) return;
