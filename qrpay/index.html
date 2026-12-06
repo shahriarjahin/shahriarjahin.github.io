@@ -6,7 +6,11 @@
   <title>Bangla QR — Quick Pay</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QR Pay" />
   <link rel="icon" href="bangla-qr-logo.png" />
+  <link rel="apple-touch-icon" href="bangla-qr-logo.png" />
   <script src="qrcode.min.js"></script>
   <style>
     :root {
@@ -353,33 +357,52 @@
     let rawAmount = "";
     let audioCtx = null;
 
-    function playClickSound(type = "digit") {
+    const DTMF_FREQS = {
+      "1": [697, 1209],
+      "2": [697, 1336],
+      "3": [697, 1477],
+      "4": [770, 1209],
+      "5": [770, 1336],
+      "6": [770, 1477],
+      "7": [852, 1209],
+      "8": [852, 1336],
+      "9": [852, 1477],
+      clear: [941, 1209],
+      "0": [941, 1336],
+      back: [941, 1477],
+    };
+
+    function playDtmfTone(key) {
+      const freqs = DTMF_FREQS[key];
+      if (!freqs) return;
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume();
 
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const startOscillators = () => {
+          const now = audioCtx.currentTime;
+          const duration = 0.075;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          gain.connect(audioCtx.destination);
 
-        osc.type = "triangle";
-        if (type === "action") {
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(280, now + 0.025);
+          freqs.forEach((f) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now);
+            osc.connect(gain);
+            osc.start(now);
+            osc.stop(now + duration + 0.005);
+          });
+        };
+
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().then(startOscillators).catch(() => {});
         } else {
-          osc.frequency.setValueAtTime(920, now);
-          osc.frequency.exponentialRampToValueAtTime(460, now + 0.02);
+          startOscillators();
         }
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.026);
       } catch {}
     }
 
@@ -460,16 +483,16 @@
       const btn = e.target.closest("button");
       if (!btn) return;
       if (btn.dataset.key) {
-        triggerHaptic(12);
-        playClickSound("digit");
+        triggerHaptic(25);
+        playDtmfTone(btn.dataset.key);
         pressDigit(btn.dataset.key);
       } else if (btn.dataset.action === "back") {
-        triggerHaptic(18);
-        playClickSound("action");
+        triggerHaptic(30);
+        playDtmfTone("back");
         pressBack();
       } else if (btn.dataset.action === "clear") {
-        triggerHaptic([15, 25, 15]);
-        playClickSound("action");
+        triggerHaptic([25, 30, 25]);
+        playDtmfTone("clear");
         pressClear();
       }
     });
