@@ -951,25 +951,16 @@
 
       const msgLines = [
         "আসসালামু আলাইকুম,",
-        "*শহীদ তাজউদ্দীন আহমদ হল এর ফিস্ট*-এর জন্য আমার খাবার অর্ডার কনফার্ম করতে চাচ্ছি।",
-        "",
-        "*অনুষ্ঠানের তথ্য:*",
-        "• তারিখ: ৯ ডিসেম্বর ২০২৬ (রাত)",
-        "",
-        "*অর্ডারের বিবরণ:*",
+        "*ফিস্ট অর্ডার (৯ ডিসেম্বর ২০২৬)*",
         `• ধরন: ${selectedMeal.label}`,
-        `• পরিমাণ: ${qty} টি (৳${unitPrice} × ${qty})`,
-        `• *সর্বমোট মূল্য: ৳${grandTotal}*`,
-        "",
-        "*অর্ডারকারীর তথ্য:*",
-        `• নাম: ${name}`,
-        `• হলের নাম: ${hall}`,
-        `• মোবাইল নম্বর: ${phone}`,
+        `• পরিমাণ: ${qty} টি | *মোট: ৳${grandTotal}*`,
+        `• নাম: ${name} | হল: ${hall}`,
+        `• মোবাইল: ${phone}`,
       ];
       if (note) {
-        msgLines.push(`• অতিরিক্ত নোট: ${note}`);
+        msgLines.push(`• নোট: ${note}`);
       }
-      msgLines.push("", "অনুগ্রহ করে অর্ডারটি নিশ্চিত করলে কৃতজ্ঞ থাকব। ধন্যবাদ।");
+      msgLines.push("অনুগ্রহ করে অর্ডারটি কনফার্ম করবেন। ধন্যবাদ।");
 
       reviewItemsEl.innerHTML = `
         <tr>
@@ -1001,7 +992,7 @@
         const trx = trxInputEl.value.trim();
         const finalLines = [...msgLines];
         if (trx) {
-          finalLines.splice(finalLines.length - 1, 0, `• পেমেন্ট তথ্য (TrxID): ${trx}`);
+          finalLines.splice(finalLines.length - 1, 0, `• TrxID: ${trx}`);
         }
         currentMessageText = finalLines.join("\n");
         currentOrderPayload = {
