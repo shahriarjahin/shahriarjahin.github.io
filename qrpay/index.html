@@ -349,6 +349,37 @@
     const amountText = document.getElementById("amount-text");
     const qrModePill = document.getElementById("qr-mode-pill");
     let rawAmount = "";
+    let audioCtx = null;
+
+    function playClickSound(type = "digit") {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        if (type === "action") {
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.025);
+        } else {
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(460, now + 0.02);
+        }
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.026);
+      } catch {}
+    }
 
     function crc16Ccitt(str) {
       let crc = 0xffff;
@@ -418,9 +449,16 @@
     document.querySelector(".keypad").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      if (btn.dataset.key) pressDigit(btn.dataset.key);
-      else if (btn.dataset.action === "back") pressBack();
-      else if (btn.dataset.action === "clear") pressClear();
+      if (btn.dataset.key) {
+        playClickSound("digit");
+        pressDigit(btn.dataset.key);
+      } else if (btn.dataset.action === "back") {
+        playClickSound("action");
+        pressBack();
+      } else if (btn.dataset.action === "clear") {
+        playClickSound("action");
+        pressClear();
+      }
     });
 
     document.addEventListener("keydown", (e) => {
