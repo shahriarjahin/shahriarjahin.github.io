@@ -951,17 +951,18 @@
       const grandTotal = qty * unitPrice;
 
       const msgLines = [
-        "আসসালামু আলাইকুম,",
-        "*ফিস্ট অর্ডার (৯ ডিসেম্বর ২০২৬)*",
+        "*ফিস্ট অর্ডার*",
         `• ধরন: ${selectedMeal.label}`,
-        `• পরিমাণ: ${qty} টি | *মোট: ৳${grandTotal}*`,
-        `• নাম: ${name} | হল: ${hall}`,
+        `• পরিমাণ: ${qty} টি`,
+        `• *মোট: ৳${grandTotal}*`,
+        `• নাম: ${name}`,
+        `• হল: ${hall}`,
         `• হোয়াটসঅ্যাপ: ${phone}`,
       ];
       if (note) {
         msgLines.push(`• নোট: ${note}`);
       }
-      msgLines.push("অনুগ্রহ করে অর্ডারটি কনফার্ম করবেন। ধন্যবাদ।");
+      msgLines.push("", "অনুগ্রহ করে অর্ডারটি কনফার্ম করবেন। ধন্যবাদ।");
 
       reviewItemsEl.innerHTML = `
         <tr>
