@@ -129,22 +129,36 @@
       border-bottom: 1px solid #f2e6d0;
     }
 
-    /* Menu chips */
+    /* Menu cards */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 12px;
     }
 
     .menu-item {
       background: var(--gold-light);
       border: 1px solid var(--gold-border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 14px;
+      padding: 12px 10px;
       text-align: center;
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       color: var(--maroon-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-item img {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(84, 7, 14, 0.14);
+      background: #fff;
     }
 
     .menu-item span {
@@ -152,7 +166,7 @@
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     /* Meal Selector */
@@ -501,11 +515,26 @@
     <section class="card" aria-label="Menu">
       <div class="section-title">🍽️ ফিস্টের মেনু (Menu)</div>
       <div class="menu-grid">
-        <div class="menu-item">কাবুলি পোলাও<span>Kabuli Pulao</span></div>
-        <div class="menu-item">চিকেন রেজালা<span>Chicken Rezala</span></div>
-        <div class="menu-item">সবজি<span>Vegetables</span></div>
-        <div class="menu-item">শাহী ডাল<span>Shahi Dal</span></div>
-        <div class="menu-item">স্পেশাল সালাদ<span>Special Salad</span></div>
+        <div class="menu-item">
+          <img src="images/kabuli-pulao.jpg" alt="কাবুলি পোলাও (Kabuli Pulao)" loading="lazy" />
+          <div>কাবুলি পোলাও<span>Kabuli Pulao</span></div>
+        </div>
+        <div class="menu-item">
+          <img src="images/chicken-rezala.jpg" alt="চিকেন রেজালা (Chicken Rezala)" loading="lazy" />
+          <div>চিকেন রেজালা<span>Chicken Rezala</span></div>
+        </div>
+        <div class="menu-item">
+          <img src="images/sabzi.jpg" alt="সবজি (Vegetables)" loading="lazy" />
+          <div>সবজি<span>Vegetables</span></div>
+        </div>
+        <div class="menu-item">
+          <img src="images/shahi-dal.jpg" alt="শাহী ডাল (Shahi Dal)" loading="lazy" />
+          <div>শাহী ডাল<span>Shahi Dal</span></div>
+        </div>
+        <div class="menu-item">
+          <img src="images/special-salad.jpg" alt="স্পেশাল সালাদ (Special Salad)" loading="lazy" />
+          <div>স্পেশাল সালাদ<span>Special Salad</span></div>
+        </div>
       </div>
     </section>
 
