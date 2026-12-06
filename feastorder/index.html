@@ -645,6 +645,8 @@
 
     // Jahin's WhatsApp number with Bangladesh country code (88)
     const WHATSAPP_NUMBER = "8801780747676";
+    const SHEET_WEBHOOK_URL =
+      "https://script.google.com/macros/s/AKfycbz9BK8HYzgrFJaBKubLhAoH6VADu7dKYabQKh23oi_l_uq7TJS28CMkWyaD2McdhcJR/exec";
 
     const qtyBowlEl = document.getElementById("qty-bowl");
     const totalQtyEl = document.getElementById("total-qty");
@@ -660,6 +662,8 @@
     const copyToastEl = document.getElementById("copy-toast");
 
     let currentMessageText = "";
+    let currentOrderPayload = null;
+    let orderLogged = false;
 
     function changeQty(delta) {
       const next = Math.max(1, Math.min(50, Number(qtyBowlEl.value) + delta));
@@ -767,12 +771,33 @@
       `;
 
       currentMessageText = msgLines.join("\n");
+      currentOrderPayload = {
+        name,
+        hall,
+        phone,
+        qty: bowlQty,
+        total: grandTotal,
+        note,
+      };
+      orderLogged = false;
       waSendBtnEl.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(currentMessageText)}`;
 
       copyToastEl.textContent = "";
       orderViewEl.classList.add("hidden");
       reviewViewEl.classList.remove("hidden");
       reviewViewEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    waSendBtnEl.addEventListener("click", function () {
+      if (!currentOrderPayload || orderLogged) return;
+      orderLogged = true;
+      fetch(SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(currentOrderPayload),
+      }).catch(() => {});
     });
 
     function editOrder() {
