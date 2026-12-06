@@ -1,4 +1,4 @@
-const CACHE_NAME = "qrpay-offline-v14";
+const CACHE_NAME = "qrpay-offline-v21";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,12 +6,21 @@ const ASSETS = [
   "./qrcode.min.js",
   "./bangla-qr-logo.png",
   "./apple-touch-icon.png",
-  "./payment-logos.png",
   "./logos/janata.png",
   "./logos/city.png",
   "./logos/bkash.png",
+  "./logos/bkash-mark.png",
+  "./logos/nagad-mark.png",
   "./logos/sonali.png",
   "./logos/rocket.png",
+  "./logos/nexuspay.png",
+  "./logos/cellfin.jpg",
+  "./logos/upay.png",
+  "./logos/citytouch.png",
+  "./logos/astha.png",
+  "./logos/skybanking.png",
+  "./logos/pubali-pi.png",
+  "./logos/gpay.png",
   "./manifest.json"
 ];
 

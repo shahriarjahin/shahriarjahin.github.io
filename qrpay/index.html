@@ -17,6 +17,8 @@
     :root {
       --bg: #eef4fa;
       --card: #ffffff;
+      --surface: #f8fafc;
+      --header-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
       --navy: #0f172a;
       --navy-soft: #1e293b;
       --accent: #0284c7;
@@ -25,6 +27,71 @@
       --border: #e2e8f0;
       --key-bg: #f1f5f9;
       --key-active: #dbeafe;
+      --clear-bg: #fee2e2;
+      --clear-fg: #b91c1c;
+      --clear-border: #fecaca;
+      --back-bg: #f1f5f9;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #090f1d;
+      --card: #0f172a;
+      --surface: #162033;
+      --header-bg: linear-gradient(135deg, #090f1d 0%, #162033 65%, #075985 100%);
+      --navy: #f1f5f9;
+      --navy-soft: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --muted: #94a3b8;
+      --border: #24324a;
+      --key-bg: #1e293b;
+      --key-active: #0c4a6e;
+      --clear-bg: #451a1d;
+      --clear-fg: #fca5a5;
+      --clear-border: #7f1d1d;
+      --back-bg: #1e293b;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="hishab-light"] {
+      --bg: #eeece3;
+      --card: #ffffff;
+      --surface: #f5f3ed;
+      --header-bg: linear-gradient(120deg, #234b36 0%, #173a2a 65%, #244a34 100%);
+      --navy: #191914;
+      --navy-soft: #2c2c24;
+      --accent: #26996f;
+      --accent-dark: #1d7a58;
+      --muted: #77766d;
+      --border: #e2dfd6;
+      --key-bg: #f5f3ed;
+      --key-active: #dcfce7;
+      --clear-bg: #fde8e4;
+      --clear-fg: #b44236;
+      --clear-border: #f5c6be;
+      --back-bg: #eeece3;
+      color-scheme: light;
+    }
+
+    :root[data-theme="hishab-dark"] {
+      --bg: #12110f;
+      --card: #1c1b18;
+      --surface: #22211d;
+      --header-bg: linear-gradient(120deg, #1b3828 0%, #12261c 65%, #1d3c2b 100%);
+      --navy: #f6f5ef;
+      --navy-soft: #d6d3c7;
+      --accent: #62c39a;
+      --accent-dark: #26996f;
+      --muted: #aaa79c;
+      --border: #36342e;
+      --key-bg: #25241f;
+      --key-active: #1f3d2e;
+      --clear-bg: #3b201c;
+      --clear-fg: #ed7a61;
+      --clear-border: #5c312b;
+      --back-bg: #2a2823;
+      color-scheme: dark;
     }
 
     * {
@@ -74,7 +141,7 @@
     }
 
     .card-header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 60%, var(--accent-dark) 100%);
+      background: var(--header-bg);
       color: #fff;
       padding: 8px 14px;
       display: flex;
@@ -93,19 +160,23 @@
     }
 
     .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
-    .brand-icon svg {
-      width: 18px;
-      height: 18px;
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
 
     .brand-title {
@@ -186,37 +257,31 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 5px 8px;
-      background: #fff;
+      padding: 6px 12px;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
       flex-shrink: 0;
     }
 
-    .bangla-qr-badge {
-      height: 24px;
-      width: auto;
-      display: block;
-      flex-shrink: 0;
+    .partner-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
 
-    .logos-divider {
-      width: 1px;
-      height: 18px;
-      background: var(--border);
-      flex-shrink: 0;
-    }
-
-    .payment-logos {
+    .partner-logo {
+      width: 21px;
+      height: 21px;
+      object-fit: contain;
       display: block;
-      width: 100%;
-      max-width: 205px;
-      height: auto;
+      border-radius: 5px;
     }
 
     .qr-stage {
-      background: #f8fafc;
+      background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 14px;
       padding: 8px;
@@ -311,7 +376,7 @@
       justify-content: center;
       gap: 6px;
       min-height: 38px;
-      background: #fff;
+      background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 2px 42px;
@@ -325,10 +390,10 @@
       transform: translateY(-50%);
       width: 32px;
       height: 28px;
-      border: none;
+      border: 1px solid var(--clear-border);
       border-radius: 7px;
-      background: #f1f5f9;
-      color: var(--navy-soft);
+      background: var(--clear-bg);
+      color: var(--clear-fg);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -337,7 +402,7 @@
     }
 
     .amount-back-btn:active {
-      background: #dbeafe;
+      background: var(--key-active);
     }
 
     .amount-back-btn.is-disabled {
@@ -379,7 +444,7 @@
     .key-btn {
       height: 100%;
       min-height: 40px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--key-bg);
       color: var(--navy);
@@ -400,14 +465,14 @@
     }
 
     .key-btn.key-clear {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fecaca;
+      background: var(--clear-bg);
+      color: var(--clear-fg);
+      border-color: var(--clear-border);
       font-size: 1rem;
     }
 
     .key-btn.key-clear:active {
-      background: #fecaca;
+      filter: brightness(0.94);
     }
 
     .key-btn.key-back {
@@ -438,7 +503,7 @@
     .settings-sheet {
       width: 100%;
       max-height: 88%;
-      background: #fff;
+      background: var(--card);
       border-radius: 20px 20px 0 0;
       display: flex;
       flex-direction: column;
@@ -452,7 +517,7 @@
       justify-content: space-between;
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
-      background: #f8fafc;
+      background: var(--surface);
       flex-shrink: 0;
     }
 
@@ -519,12 +584,12 @@
       width: 100%;
       height: 36px;
       padding: 4px 10px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
       border-radius: 8px;
       font-family: inherit;
       font-size: 0.84rem;
       color: var(--navy);
-      background: #fff;
+      background: var(--surface);
     }
 
     .slider-row {
@@ -592,7 +657,7 @@
       padding: 6px 8px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: #f8fafc;
+      background: var(--surface);
     }
 
     .color-picker-input {
@@ -630,10 +695,10 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      border: 1.5px dashed #94a3b8;
+      border: 1.5px dashed var(--muted);
       border-radius: 10px;
       padding: 12px;
-      background: #f8fafc;
+      background: var(--surface);
       cursor: pointer;
       font-size: 0.82rem;
       color: var(--muted);
@@ -641,7 +706,7 @@
 
     .pill-btn {
       border: 1px solid var(--border);
-      background: #f1f5f9;
+      background: var(--key-bg);
       color: var(--navy);
       padding: 5px 11px;
       border-radius: 999px;
@@ -652,9 +717,9 @@
     }
 
     .pill-btn.danger {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fecaca;
+      background: var(--clear-bg);
+      color: var(--clear-fg);
+      border-color: var(--clear-border);
     }
 
     .toggle-switch {
@@ -708,21 +773,16 @@
     <header class="card-header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="7" />
-            <rect x="14" y="3" width="7" height="7" />
-            <rect x="3" y="14" width="7" height="7" />
-            <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h1M20 14h1" />
-          </svg>
+          <img src="bangla-qr-logo.png" alt="Bangla QR" />
         </div>
         <div>
           <div class="brand-title">Bangla QR Pay</div>
-          <div class="brand-sub" id="brand-sub">Md. Shahriar Morshed Jahin • Janata Bank</div>
+          <div class="brand-sub" id="brand-sub">Janata Bank</div>
         </div>
       </div>
 
       <div class="header-actions">
-        <button id="share-btn" type="button" class="share-btn" aria-label="Share QR Image">
+        <button id="share-btn" type="button" class="icon-btn" aria-label="Share QR Image">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <circle cx="18" cy="5" r="3" />
             <circle cx="6" cy="12" r="3" />
@@ -730,7 +790,6 @@
             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
             <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
           </svg>
-          <span>Share</span>
         </button>
         <button id="settings-btn" type="button" class="icon-btn" aria-label="QR Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
@@ -743,9 +802,19 @@
 
     <div class="card-body">
       <div class="logos-top">
-        <img src="bangla-qr-logo.png" alt="Bangla QR" class="bangla-qr-badge" />
-        <span class="logos-divider" aria-hidden="true"></span>
-        <img src="payment-logos.png" alt="NPSB, BanglaQR, bKash, Rocket, Nagad" class="payment-logos" />
+        <div class="partner-logos">
+          <img src="logos/bkash-mark.png" alt="bKash" class="partner-logo" />
+          <img src="logos/nagad-mark.png" alt="Nagad" class="partner-logo" />
+          <img src="logos/rocket.png" alt="Rocket" class="partner-logo" />
+          <img src="logos/nexuspay.png" alt="NexusPay" class="partner-logo" />
+          <img src="logos/cellfin.jpg" alt="CellFin" class="partner-logo" />
+          <img src="logos/upay.png" alt="upay" class="partner-logo" />
+          <img src="logos/citytouch.png" alt="Citytouch" class="partner-logo" />
+          <img src="logos/astha.png" alt="BRAC Bank Astha" class="partner-logo" />
+          <img src="logos/skybanking.png" alt="EBL Skybanking" class="partner-logo" />
+          <img src="logos/pubali-pi.png" alt="Pubali PI" class="partner-logo" />
+          <img src="logos/gpay.png" alt="GPAY" class="partner-logo" />
+        </div>
       </div>
 
       <div class="qr-stage">
@@ -794,20 +863,31 @@
         </div>
 
         <div class="settings-scroll">
-          <!-- BANK -->
+          <!-- BANK & THEME -->
           <div class="section-block">
             <div class="section-header">
-              <span class="section-label">Bank Account</span>
+              <span class="section-label">Bank & Theme</span>
             </div>
-            <div class="control-group">
-              <label for="bankSelect">Select Bank</label>
-              <select id="bankSelect">
-                <option value="janata">Janata Bank</option>
-                <option value="city">City Bank (Citytouch)</option>
-                <option value="bkash">bKash (01780747676)</option>
-                <option value="sonali">Sonali Bank PLC (e-Wallet)</option>
-                <option value="rocket">DBBL / Rocket (017807476761)</option>
-              </select>
+            <div class="grid-2">
+              <div class="control-group">
+                <label for="bankSelect">Select Bank</label>
+                <select id="bankSelect">
+                  <option value="janata">Janata Bank</option>
+                  <option value="city">City Bank (Citytouch)</option>
+                  <option value="bkash">bKash (01780747676)</option>
+                  <option value="sonali">Sonali Bank PLC (e-Wallet)</option>
+                  <option value="rocket">DBBL / Rocket (017807476761)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="appTheme">App Theme</label>
+                <select id="appTheme">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                  <option value="hishab-light">Emerald Light</option>
+                  <option value="hishab-dark">Emerald Dark</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -979,6 +1059,7 @@
     };
 
     const DEFAULT_CFG = {
+      appTheme: "light",
       bank: "janata",
       dotStyle: "rounded",
       cornerSquareStyle: "extra-rounded",
@@ -1031,7 +1112,21 @@
       } catch {}
     }
 
+    function applyAppTheme() {
+      const theme = cfg.appTheme || "light";
+      document.documentElement.dataset.theme = theme;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      const themeColors = {
+        light: "#0f172a",
+        dark: "#090f1d",
+        "hishab-light": "#173a2a",
+        "hishab-dark": "#12110f",
+      };
+      if (metaTheme) metaTheme.setAttribute("content", themeColors[theme] || "#0f172a");
+    }
+
     function syncInputsFromCfg() {
+      document.getElementById("appTheme").value = cfg.appTheme || "light";
       document.getElementById("bankSelect").value = BANK_PROFILES[cfg.bank] ? cfg.bank : "janata";
       document.getElementById("dotStyle").value = cfg.dotStyle;
       document.getElementById("cornerSquareStyle").value = cfg.cornerSquareStyle;
@@ -1278,11 +1373,11 @@
     }
 
     function render() {
+      applyAppTheme();
       const hasRaw = rawAmount.length > 0;
       const effectiveAmount = getEffectiveAmount();
       const profile = BANK_PROFILES[cfg.bank] || BANK_PROFILES.janata;
-      const holder = profile.holder || "Md. Shahriar Morshed Jahin";
-      document.getElementById("brand-sub").textContent = `${holder} • ${profile.name}`;
+      document.getElementById("brand-sub").textContent = profile.holder ? `${profile.name} • ${profile.holder}` : profile.name;
       amountText.textContent = hasRaw ? rawAmount : "0";
       amountText.classList.toggle("is-zero", !hasRaw);
       document.getElementById("amount-back-btn").classList.toggle("is-disabled", !hasRaw);
@@ -1354,30 +1449,26 @@
       ctx.fillText("Bangla QR Pay", 36, 52);
 
       const profile = BANK_PROFILES[cfg.bank] || BANK_PROFILES.janata;
-      const holder = profile.holder || "Md. Shahriar Morshed Jahin";
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "500 22px system-ui, -apple-system, sans-serif";
-      ctx.fillText(`${holder} • ${profile.name}`, 36, 86);
+      ctx.fillText(profile.holder ? `${profile.name} • ${profile.holder}` : profile.name, 36, 86);
 
-      const banglaLogo = document.querySelector(".bangla-qr-badge");
-      const payLogos = document.querySelector(".payment-logos");
-      const logoY = 138;
-      if (banglaLogo && banglaLogo.complete && banglaLogo.naturalWidth) {
-        const bH = 54;
-        const bW = (banglaLogo.naturalWidth / banglaLogo.naturalHeight) * bH;
-        const pW = payLogos && payLogos.complete && payLogos.naturalWidth ? 410 : 0;
-        const totalW = bW + (pW ? 36 + pW : 0);
-        let curX = (W - totalW) / 2;
-        ctx.drawImage(banglaLogo, curX, logoY, bW, bH);
-        if (pW) {
-          curX += bW + 18;
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillRect(curX, logoY + 8, 2, bH - 16);
-          curX += 18;
-          const pH = (payLogos.naturalHeight / payLogos.naturalWidth) * pW;
-          ctx.drawImage(payLogos, curX, logoY + (bH - pH) / 2, pW, pH);
-        }
-      }
+      const partnerImgs = Array.from(document.querySelectorAll(".partner-logo")).filter(
+        (img) => img.complete && img.naturalWidth > 0
+      );
+      const logoY = 144;
+      const box = 42;
+      const gap = 14;
+      const totalW = partnerImgs.length * box + Math.max(0, partnerImgs.length - 1) * gap;
+      let curX = (W - totalW) / 2;
+
+      partnerImgs.forEach((img) => {
+        const scale = Math.min(box / img.naturalWidth, box / img.naturalHeight);
+        const w = img.naturalWidth * scale;
+        const h = img.naturalHeight * scale;
+        ctx.drawImage(img, curX + (box - w) / 2, logoY + (box - h) / 2, w, h);
+        curX += box + gap;
+      });
 
       const qrSize = 480;
       const qrX = (W - qrSize) / 2;
@@ -1481,6 +1572,7 @@
       });
     };
 
+    bind("appTheme", "appTheme");
     bind("bankSelect", "bank");
     bind("dotStyle", "dotStyle");
     bind("cornerSquareStyle", "cornerSquareStyle");
