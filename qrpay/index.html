@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,16 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #eef4fa;
       --card: #ffffff;
-      --primary: #0f172a;
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
       --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-tint: #e0f2fe;
       --muted: #64748b;
       --border: #e2e8f0;
     }
@@ -29,8 +32,11 @@
 
     body {
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--primary);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(15, 23, 42, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--navy);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -40,18 +46,92 @@
 
     .card {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow:
+        0 20px 45px rgba(15, 23, 42, 0.1),
+        0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 60%, var(--accent-dark) 100%);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .live-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-body {
       padding: 20px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
       text-align: center;
+    }
+
+    .input-label {
+      display: block;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
     .amount-wrap {
       position: relative;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .currency {
@@ -59,35 +139,34 @@
       left: 16px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
       pointer-events: none;
     }
 
     #amount-input {
       width: 100%;
       height: 58px;
-      padding: 8px 16px 8px 42px;
+      padding: 8px 44px 8px 42px;
       font-family: inherit;
       font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--primary);
+      font-weight: 800;
+      color: var(--navy);
       background: #f8fafc;
       border: 2px solid var(--border);
       border-radius: 14px;
       text-align: center;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
     #amount-input:focus {
       border-color: var(--accent);
       background: #fff;
-      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12);
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
     }
 
-    /* Hide number spinners */
     #amount-input::-webkit-outer-spin-button,
     #amount-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -97,17 +176,53 @@
       -moz-appearance: textfield;
     }
 
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: var(--navy-soft);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .clear-btn.visible {
+      display: grid;
+    }
+
+    .clear-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .qr-stage {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
     .qr-box {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 12px;
       background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
       min-height: 224px;
       min-width: 224px;
+      margin-bottom: 12px;
     }
 
     .qr-box svg {
@@ -118,54 +233,136 @@
     }
 
     .qr-placeholder {
-      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       color: var(--muted);
-      padding: 20px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 16px;
+    }
+
+    .qr-placeholder svg {
+      width: 40px;
+      height: 40px;
+      color: #94a3b8;
     }
 
     .amount-badge {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--accent);
-      min-height: 26px;
-      margin-bottom: 4px;
+      display: inline-block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: var(--accent-tint);
+      padding: 4px 14px;
+      border-radius: 999px;
+      min-height: 28px;
+    }
+
+    .amount-badge:empty {
+      display: none;
+    }
+
+    .logos-wrap {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
     }
 
     .hint {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
+      font-weight: 600;
       color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .payment-logos {
+      display: block;
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      margin: 0 auto;
     }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="amount-wrap">
-      <span class="currency">৳</span>
-      <input
-        id="amount-input"
-        type="number"
-        inputmode="numeric"
-        pattern="[0-9]*"
-        min="1"
-        step="1"
-        placeholder="0"
-        aria-label="Amount in BDT"
-        autofocus
-      />
-    </div>
+    <header class="card-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+            <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h1M20 14h1" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Bangla QR Pay</div>
+          <div class="brand-sub">Md. Shahriar Morshed Jahin</div>
+        </div>
+      </div>
+      <span class="live-pill">Dynamic QR</span>
+    </header>
 
-    <div id="qr-box" class="qr-box">
-      <div class="qr-placeholder">Enter amount</div>
-    </div>
+    <div class="card-body">
+      <label class="input-label" for="amount-input">Enter Amount (BDT)</label>
+      <div class="amount-wrap">
+        <span class="currency">৳</span>
+        <input
+          id="amount-input"
+          type="number"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          min="1"
+          step="1"
+          placeholder="0"
+          aria-label="Amount in BDT"
+          autofocus
+        />
+        <button id="clear-btn" type="button" class="clear-btn" aria-label="Clear amount">×</button>
+      </div>
 
-    <div id="amount-badge" class="amount-badge"></div>
-    <div class="hint">Scan with any banking / MFS app</div>
+      <div class="qr-stage">
+        <div id="qr-box" class="qr-box">
+          <div class="qr-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM17 17h4v4h-4z" />
+            </svg>
+            <span>Type an amount to generate QR</span>
+          </div>
+        </div>
+        <div>
+          <div id="amount-badge" class="amount-badge"></div>
+        </div>
+      </div>
+
+      <div class="logos-wrap">
+        <div class="hint">Scan with any banking or MFS app</div>
+        <img src="payment-logos.png" alt="NPSB, BanglaQR, bKash, Rocket, Nagad" class="payment-logos" />
+      </div>
+    </div>
   </main>
 
   <script>
     const amountInput = document.getElementById("amount-input");
+    const clearBtn = document.getElementById("clear-btn");
     const qrBox = document.getElementById("qr-box");
     const amountBadge = document.getElementById("amount-badge");
+
+    const PLACEHOLDER_HTML = `
+      <div class="qr-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <path d="M14 14h3v3h-3zM17 17h4v4h-4z" />
+        </svg>
+        <span>Type an amount to generate QR</span>
+      </div>`;
 
     function crc16Ccitt(str) {
       let crc = 0xffff;
@@ -200,9 +397,10 @@
     function updateQr() {
       const raw = amountInput.value.trim();
       const amount = Number(raw);
+      clearBtn.classList.toggle("visible", raw.length > 0);
 
       if (!raw || !Number.isFinite(amount) || amount <= 0) {
-        qrBox.innerHTML = '<div class="qr-placeholder">Enter amount</div>';
+        qrBox.innerHTML = PLACEHOLDER_HTML;
         amountBadge.textContent = "";
         return;
       }
@@ -218,8 +416,14 @@
       qr.addData(payload);
       qr.make();
       qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-      amountBadge.textContent = `৳${cleanAmount}`;
+      amountBadge.textContent = `Pay ৳${cleanAmount}`;
     }
+
+    clearBtn.addEventListener("click", () => {
+      amountInput.value = "";
+      updateQr();
+      amountInput.focus();
+    });
 
     amountInput.addEventListener("input", updateQr);
   </script>
