@@ -305,6 +305,7 @@
     .amount-display {
       width: 100%;
       max-width: 340px;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -313,8 +314,39 @@
       background: #fff;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 2px 12px;
+      padding: 2px 42px;
       flex-shrink: 0;
+    }
+
+    .amount-back-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: var(--navy-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .amount-back-btn:active {
+      background: #dbeafe;
+    }
+
+    .amount-back-btn.is-disabled {
+      opacity: 0.35;
+    }
+
+    .amount-back-btn svg {
+      width: 17px;
+      height: 17px;
     }
 
     .amount-display .currency {
@@ -724,6 +756,13 @@
         <div class="amount-display" aria-live="polite">
           <span class="currency">৳</span>
           <span id="amount-text" class="value is-zero">0</span>
+          <button id="amount-back-btn" type="button" class="amount-back-btn is-disabled" aria-label="Backspace">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" y1="9" x2="12" y2="15" />
+              <line x1="12" y1="9" x2="18" y2="15" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -739,13 +778,7 @@
         <button type="button" class="key-btn" data-key="9">9</button>
         <button type="button" class="key-btn key-clear" data-action="clear" aria-label="Clear">C</button>
         <button type="button" class="key-btn" data-key="0">0</button>
-        <button type="button" class="key-btn key-back" data-action="back" aria-label="Backspace">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
-            <line x1="18" y1="9" x2="12" y2="15" />
-            <line x1="12" y1="9" x2="18" y2="15" />
-          </svg>
-        </button>
+        <button type="button" class="key-btn" data-key="." aria-label="Decimal point">.</button>
       </div>
     </div>
 
@@ -1066,7 +1099,9 @@
         buildPayload(amount) {
           const hasAmount = Boolean(amount);
           const initMethod = hasAmount ? "010212" : "010211";
-          const amtStr = hasAmount ? `${amount}.0` : "";
+          const amtStr = hasAmount
+            ? (String(amount).includes(".") ? String(amount) : `${amount}.0`)
+            : "";
           const amtTag = hasAmount
             ? "54" + String(amtStr.length).padStart(2, "0") + amtStr
             : "";
@@ -1094,7 +1129,9 @@
         buildPayload(amount) {
           const hasAmount = Boolean(amount);
           const initMethod = hasAmount ? "010212" : "010211";
-          const amtStr = hasAmount ? `${amount}.00` : "";
+          const amtStr = hasAmount
+            ? (String(amount).includes(".") ? Number(amount).toFixed(2) : `${amount}.00`)
+            : "";
           const amtTag = hasAmount
             ? "54" + String(amtStr.length).padStart(2, "0") + amtStr
             : "";
@@ -1232,16 +1269,26 @@
       };
     }
 
+    function getEffectiveAmount() {
+      if (!rawAmount) return "";
+      const cleaned = rawAmount.endsWith(".") ? rawAmount.slice(0, -1) : rawAmount;
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num <= 0) return "";
+      return cleaned;
+    }
+
     function render() {
-      const hasAmount = rawAmount.length > 0;
+      const hasRaw = rawAmount.length > 0;
+      const effectiveAmount = getEffectiveAmount();
       const profile = BANK_PROFILES[cfg.bank] || BANK_PROFILES.janata;
       const holder = profile.holder || "Md. Shahriar Morshed Jahin";
       document.getElementById("brand-sub").textContent = `${holder} • ${profile.name}`;
-      amountText.textContent = hasAmount ? rawAmount : "0";
-      amountText.classList.toggle("is-zero", !hasAmount);
+      amountText.textContent = hasRaw ? rawAmount : "0";
+      amountText.classList.toggle("is-zero", !hasRaw);
+      document.getElementById("amount-back-btn").classList.toggle("is-disabled", !hasRaw);
       applyFrameUI();
 
-      const payload = buildBanglaQrPayload(hasAmount ? rawAmount : "");
+      const payload = buildBanglaQrPayload(effectiveAmount);
 
       if (typeof QRCodeStyling === "function") {
         const opts = getQrOptions(payload);
@@ -1507,6 +1554,7 @@
       "9": [852, 1477],
       clear: [941, 1209],
       "0": [941, 1336],
+      ".": [941, 1477],
       back: [941, 1477],
     };
 
@@ -1545,7 +1593,19 @@
     }
 
     function pressDigit(digit) {
-      if (rawAmount.length >= 6) return;
+      if (digit === ".") {
+        if (rawAmount.includes(".")) return;
+        rawAmount = rawAmount === "" ? "0." : rawAmount + ".";
+        render();
+        return;
+      }
+      if (rawAmount.includes(".") && rawAmount.split(".")[1].length >= 2) return;
+      if (rawAmount.length >= 9) return;
+      if (rawAmount === "0") {
+        rawAmount = digit === "0" ? "0" : digit;
+        render();
+        return;
+      }
       if (rawAmount === "" && digit === "0") return;
       rawAmount += digit;
       render();
@@ -1569,6 +1629,13 @@
       }
     }
 
+    document.getElementById("amount-back-btn").addEventListener("click", () => {
+      if (!rawAmount) return;
+      triggerHaptic(30);
+      playDtmfTone("back");
+      pressBack();
+    });
+
     document.querySelector(".keypad").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
@@ -1576,10 +1643,6 @@
         triggerHaptic(25);
         playDtmfTone(btn.dataset.key);
         pressDigit(btn.dataset.key);
-      } else if (btn.dataset.action === "back") {
-        triggerHaptic(30);
-        playDtmfTone("back");
-        pressBack();
       } else if (btn.dataset.action === "clear") {
         triggerHaptic([25, 30, 25]);
         playDtmfTone("clear");
@@ -1592,7 +1655,7 @@
         if (e.key === "Escape") settingsOverlay.classList.add("hidden");
         return;
       }
-      if (e.key >= "0" && e.key <= "9") pressDigit(e.key);
+      if ((e.key >= "0" && e.key <= "9") || e.key === ".") pressDigit(e.key);
       else if (e.key === "Backspace") pressBack();
       else if (e.key === "Escape" || e.key === "Delete") pressClear();
     });
