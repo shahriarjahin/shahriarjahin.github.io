@@ -247,17 +247,37 @@
       height: 20px;
     }
 
-    .logos-wrap {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
+    .logos-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .bangla-qr-badge {
+      height: 30px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .logos-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
     }
 
     .payment-logos {
       display: block;
       width: 100%;
-      max-width: 245px;
+      max-width: 215px;
       height: auto;
-      margin: 0 auto;
     }
   </style>
 </head>
@@ -282,6 +302,12 @@
     </header>
 
     <div class="card-body">
+      <div class="logos-top">
+        <img src="bangla-qr-logo.png" alt="Bangla QR" class="bangla-qr-badge" />
+        <span class="logos-divider" aria-hidden="true"></span>
+        <img src="payment-logos.png" alt="NPSB, BanglaQR, bKash, Rocket, Nagad" class="payment-logos" />
+      </div>
+
       <div class="qr-stage">
         <div id="qr-box" class="qr-box"></div>
         <div class="amount-display" aria-live="polite">
@@ -290,7 +316,7 @@
         </div>
       </div>
 
-      <div class="keypad" role="group" aria-label="Numeric Keypad">
+      <div class="keypad" role="group" aria-label="Numeric Keypad" style="margin-bottom: 0;">
         <button type="button" class="key-btn" data-key="1">1</button>
         <button type="button" class="key-btn" data-key="2">2</button>
         <button type="button" class="key-btn" data-key="3">3</button>
@@ -309,10 +335,6 @@
             <line x1="12" y1="9" x2="18" y2="15" />
           </svg>
         </button>
-      </div>
-
-      <div class="logos-wrap">
-        <img src="payment-logos.png" alt="NPSB, BanglaQR, bKash, Rocket, Nagad" class="payment-logos" />
       </div>
     </div>
   </main>
