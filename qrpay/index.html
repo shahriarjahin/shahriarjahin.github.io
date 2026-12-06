@@ -822,14 +822,6 @@
                 </select>
               </div>
             </div>
-            <div class="slider-row" style="margin-top:.9rem">
-              <label>Size <span class="slider-val" id="sizeLabel">300</span><span class="slider-unit">px</span></label>
-              <input type="range" id="qrSize" min="150" max="600" step="10" value="300" class="range-slider">
-            </div>
-            <div class="slider-row">
-              <label>Margin <span class="slider-val" id="marginLabel">16</span><span class="slider-unit">px</span></label>
-              <input type="range" id="qrMargin" min="0" max="60" step="4" value="16" class="range-slider">
-            </div>
           </div>
 
           <div class="divider"></div>
@@ -880,6 +872,10 @@
           <div class="section-block">
             <div class="section-header">
               <span class="section-label">Logo</span>
+              <label class="inline-check" style="cursor:pointer">
+                <input type="checkbox" id="autoLogo" checked>
+                <span>Auto Bank Logo</span>
+              </label>
             </div>
             <label class="file-drop-zone" for="logoUpload">
               <span>⬆</span>
@@ -955,13 +951,12 @@
       cornerSquareStyle: "extra-rounded",
       cornerDotStyle: "dot",
       correctionLevel: "Q",
-      qrSize: 300,
-      qrMargin: 16,
       bgColor: "#ffffff",
       transparentBg: false,
       dotColor: "#000000",
       cornerSquareColor: "#000000",
       cornerDotColor: "#000000",
+      autoLogo: true,
       logoDataUrl: "",
       logoSize: 40,
       logoMargin: 6,
@@ -1009,15 +1004,12 @@
       document.getElementById("cornerSquareStyle").value = cfg.cornerSquareStyle;
       document.getElementById("cornerDotStyle").value = cfg.cornerDotStyle;
       document.getElementById("correctionLevel").value = cfg.correctionLevel;
-      document.getElementById("qrSize").value = cfg.qrSize;
-      document.getElementById("sizeLabel").textContent = cfg.qrSize;
-      document.getElementById("qrMargin").value = cfg.qrMargin;
-      document.getElementById("marginLabel").textContent = cfg.qrMargin;
       document.getElementById("bgColor").value = cfg.bgColor;
       document.getElementById("transparentBg").checked = cfg.transparentBg;
       document.getElementById("dotColor").value = cfg.dotColor;
       document.getElementById("cornerSquareColor").value = cfg.cornerSquareColor;
       document.getElementById("cornerDotColor").value = cfg.cornerDotColor;
+      document.getElementById("autoLogo").checked = cfg.autoLogo;
       document.getElementById("logoSize").value = cfg.logoSize;
       document.getElementById("logoSizeLabel").textContent = cfg.logoSize;
       document.getElementById("logoMargin").value = cfg.logoMargin;
@@ -1046,6 +1038,7 @@
     const BANK_PROFILES = {
       janata: {
         name: "Janata Bank",
+        logo: "logos/janata.png",
         buildPayload(amount) {
           const hasAmount = Boolean(amount);
           const initMethod = hasAmount ? "010212" : "010211";
@@ -1069,6 +1062,7 @@
       },
       city: {
         name: "City Bank",
+        logo: "logos/city.png",
         buildPayload(amount) {
           const hasAmount = Boolean(amount);
           const initMethod = hasAmount ? "010212" : "010211";
@@ -1096,6 +1090,7 @@
       },
       bkash: {
         name: "bKash",
+        logo: "logos/bkash.png",
         buildPayload(amount) {
           const hasAmount = Boolean(amount);
           const initMethod = hasAmount ? "010212" : "010211";
@@ -1122,6 +1117,7 @@
       },
       sonali: {
         name: "Sonali Bank PLC",
+        logo: "logos/sonali.png",
         buildPayload(amount) {
           const hasAmount = Boolean(amount);
           const initMethod = hasAmount ? "010212" : "010211";
@@ -1148,6 +1144,7 @@
       rocket: {
         name: "DBBL / Rocket",
         holder: "Shirin Banu",
+        logo: "logos/rocket.png",
         buildPayload(amount) {
           const hasAmount = Boolean(amount);
           const initMethod = hasAmount ? "010212" : "010211";
@@ -1192,14 +1189,23 @@
       }
     }
 
+    function getActiveLogoUrl() {
+      if (cfg.logoDataUrl) return cfg.logoDataUrl;
+      if (cfg.autoLogo) {
+        const profile = BANK_PROFILES[cfg.bank] || BANK_PROFILES.janata;
+        return profile.logo || undefined;
+      }
+      return undefined;
+    }
+
     function getQrOptions(payload) {
       return {
-        width: cfg.qrSize,
-        height: cfg.qrSize,
-        type: "canvas",
+        width: 340,
+        height: 340,
+        type: "svg",
         data: payload,
-        margin: cfg.qrMargin,
-        image: cfg.logoDataUrl || undefined,
+        margin: 4,
+        image: getActiveLogoUrl(),
         qrOptions: {
           errorCorrectionLevel: cfg.correctionLevel,
         },
@@ -1328,9 +1334,21 @@
       ctx.lineWidth = cfg.enableFrame ? 8 : 3;
       ctx.stroke();
 
-      const qrCanvas = qrBox.querySelector("canvas");
-      if (qrCanvas) {
-        ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+      if (qrStyling && typeof qrStyling.getRawData === "function") {
+        const qrBlob = await qrStyling.getRawData("png");
+        if (qrBlob) {
+          const qrUrl = URL.createObjectURL(qrBlob);
+          const qrImg = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = qrUrl;
+          }).catch(() => null);
+          if (qrImg) {
+            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+          }
+          URL.revokeObjectURL(qrUrl);
+        }
       }
 
       const amtLabel = hasAmount ? `Pay ৳${rawAmount}` : "Scan & Pay with Bangla QR";
@@ -1396,8 +1414,10 @@
       const el = document.getElementById(id);
       el.addEventListener("input", () => {
         cfg[key] = el.type === "checkbox" ? el.checked : transform(el.value);
-        if (id === "qrSize") document.getElementById("sizeLabel").textContent = cfg.qrSize;
-        if (id === "qrMargin") document.getElementById("marginLabel").textContent = cfg.qrMargin;
+        if (id === "autoLogo" && cfg.autoLogo) {
+          cfg.logoDataUrl = "";
+          document.getElementById("logoUpload").value = "";
+        }
         if (id === "logoSize") document.getElementById("logoSizeLabel").textContent = cfg.logoSize;
         if (id === "logoMargin") document.getElementById("logoMarginLabel").textContent = cfg.logoMargin;
         if (id === "enableFrame") document.getElementById("frameOptions").classList.toggle("hidden", !cfg.enableFrame);
@@ -1411,13 +1431,12 @@
     bind("cornerSquareStyle", "cornerSquareStyle");
     bind("cornerDotStyle", "cornerDotStyle");
     bind("correctionLevel", "correctionLevel");
-    bind("qrSize", "qrSize", Number);
-    bind("qrMargin", "qrMargin", Number);
     bind("bgColor", "bgColor");
     bind("transparentBg", "transparentBg");
     bind("dotColor", "dotColor");
     bind("cornerSquareColor", "cornerSquareColor");
     bind("cornerDotColor", "cornerDotColor");
+    bind("autoLogo", "autoLogo");
     bind("logoSize", "logoSize", Number);
     bind("logoMargin", "logoMargin", Number);
     bind("hideDots", "hideDots");
@@ -1450,6 +1469,8 @@
       const reader = new FileReader();
       reader.onload = () => {
         cfg.logoDataUrl = String(reader.result || "");
+        cfg.autoLogo = false;
+        document.getElementById("autoLogo").checked = false;
         saveConfig();
         render();
       };
@@ -1458,6 +1479,8 @@
 
     document.getElementById("clearLogoBtn").addEventListener("click", () => {
       cfg.logoDataUrl = "";
+      cfg.autoLogo = false;
+      document.getElementById("autoLogo").checked = false;
       document.getElementById("logoUpload").value = "";
       saveConfig();
       render();
