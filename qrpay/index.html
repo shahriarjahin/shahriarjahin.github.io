@@ -448,16 +448,27 @@
       render();
     }
 
+    function triggerHaptic(pattern) {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try {
+          navigator.vibrate(pattern);
+        } catch {}
+      }
+    }
+
     document.querySelector(".keypad").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
       if (btn.dataset.key) {
+        triggerHaptic(12);
         playClickSound("digit");
         pressDigit(btn.dataset.key);
       } else if (btn.dataset.action === "back") {
+        triggerHaptic(18);
         playClickSound("action");
         pressBack();
       } else if (btn.dataset.action === "clear") {
+        triggerHaptic([15, 25, 15]);
         playClickSound("action");
         pressClear();
       }
