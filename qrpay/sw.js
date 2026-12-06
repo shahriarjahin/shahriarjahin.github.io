@@ -1,4 +1,4 @@
-const CACHE_NAME = "qrpay-offline-v1";
+const CACHE_NAME = "qrpay-offline-v2";
 const ASSETS = [
   "./",
   "./index.html",

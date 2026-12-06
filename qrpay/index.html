@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bangla QR — Quick Pay</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
@@ -16,7 +16,6 @@
       --navy-soft: #1e293b;
       --accent: #0284c7;
       --accent-dark: #0369a1;
-      --accent-tint: #e0f2fe;
       --muted: #64748b;
       --border: #e2e8f0;
       --key-bg: #f1f5f9;
@@ -29,53 +28,65 @@
       padding: 0;
     }
 
+    html,
     body {
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.14), transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(15, 23, 42, 0.08), transparent 40%),
-        var(--bg);
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--navy);
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
     }
 
     .card {
       width: 100%;
+      height: 100dvh;
       max-width: 440px;
       background: var(--card);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
-      box-shadow:
-        0 20px 45px rgba(15, 23, 42, 0.1),
-        0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (min-width: 500px) {
+      body {
+        padding: 12px;
+      }
+      .card {
+        height: min(780px, 95dvh);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
+      }
     }
 
     .card-header {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 60%, var(--accent-dark) 100%);
       color: #fff;
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       text-align: left;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
       display: grid;
@@ -89,19 +100,19 @@
     }
 
     .brand-title {
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
       line-height: 1.2;
     }
 
     .brand-sub {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #cbd5e1;
       font-weight: 500;
     }
 
     .live-pill {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       background: rgba(56, 189, 248, 0.18);
@@ -113,31 +124,75 @@
     }
 
     .card-body {
-      padding: 12px 14px 14px;
+      flex: 1;
+      min-height: 0;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
       text-align: center;
     }
 
+    .logos-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .bangla-qr-badge {
+      height: 28px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .logos-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .payment-logos {
+      display: block;
+      width: 100%;
+      max-width: 215px;
+      height: auto;
+    }
+
     .qr-stage {
+      flex: 1;
+      min-height: 0;
       background: #f8fafc;
       border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 10px;
-      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .qr-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      max-width: 268px;
+      width: min(68vw, 270px);
       aspect-ratio: 1 / 1;
-      margin: 0 auto 8px;
       padding: 10px;
       background: #fff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 1;
     }
 
     .qr-box svg {
@@ -147,24 +202,9 @@
       display: block;
     }
 
-    .qr-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      color: var(--muted);
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 12px;
-    }
-
-    .qr-placeholder svg {
-      width: 36px;
-      height: 36px;
-      color: #94a3b8;
-    }
-
     .amount-display {
+      width: 100%;
+      max-width: 270px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -174,6 +214,7 @@
       border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 4px 14px;
+      flex-shrink: 0;
     }
 
     .amount-display .currency {
@@ -198,11 +239,11 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
-      margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
     .key-btn {
-      height: 46px;
+      height: 48px;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       background: var(--key-bg);
@@ -243,39 +284,6 @@
       width: 20px;
       height: 20px;
     }
-
-    .logos-top {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding: 6px 10px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    .bangla-qr-badge {
-      height: 30px;
-      width: auto;
-      display: block;
-      flex-shrink: 0;
-    }
-
-    .logos-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-      flex-shrink: 0;
-    }
-
-    .payment-logos {
-      display: block;
-      width: 100%;
-      max-width: 215px;
-      height: auto;
-    }
   </style>
 </head>
 <body>
@@ -295,7 +303,7 @@
           <div class="brand-sub">Md. Shahriar Morshed Jahin</div>
         </div>
       </div>
-      <span class="live-pill">Dynamic QR</span>
+      <span id="qr-mode-pill" class="live-pill">Static QR</span>
     </header>
 
     <div class="card-body">
@@ -313,7 +321,7 @@
         </div>
       </div>
 
-      <div class="keypad" role="group" aria-label="Numeric Keypad" style="margin-bottom: 0;">
+      <div class="keypad" role="group" aria-label="Numeric Keypad">
         <button type="button" class="key-btn" data-key="1">1</button>
         <button type="button" class="key-btn" data-key="2">2</button>
         <button type="button" class="key-btn" data-key="3">3</button>
@@ -339,18 +347,8 @@
   <script>
     const qrBox = document.getElementById("qr-box");
     const amountText = document.getElementById("amount-text");
+    const qrModePill = document.getElementById("qr-mode-pill");
     let rawAmount = "";
-
-    const PLACEHOLDER_HTML = `
-      <div class="qr-placeholder">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1" />
-          <rect x="14" y="3" width="7" height="7" rx="1" />
-          <rect x="3" y="14" width="7" height="7" rx="1" />
-          <path d="M14 14h3v3h-3zM17 17h4v4h-4z" />
-        </svg>
-        <span>Tap amount on keypad</span>
-      </div>`;
 
     function crc16Ccitt(str) {
       let crc = 0xffff;
@@ -365,11 +363,14 @@
     }
 
     function buildBanglaQrPayload(amount) {
-      const amtStr = String(amount);
-      const amtTag = "54" + String(amtStr.length).padStart(2, "0") + amtStr;
+      const hasAmount = Boolean(amount);
+      const initMethod = hasAmount ? "010212" : "010211";
+      const amtTag = hasAmount
+        ? "54" + String(String(amount).length).padStart(2, "0") + String(amount)
+        : "";
       const baseWithoutCrc =
         "000201" +
-        "010212" +
+        initMethod +
         "26470009bd.com.jb0102000204013503169013520001414385" +
         "52045111" +
         "5303050" +
@@ -383,22 +384,14 @@
     }
 
     function render() {
-      if (!rawAmount) {
-        amountText.textContent = "0";
-        amountText.classList.add("is-zero");
-        qrBox.innerHTML = PLACEHOLDER_HTML;
-        return;
-      }
+      const hasAmount = rawAmount.length > 0;
+      amountText.textContent = hasAmount ? rawAmount : "0";
+      amountText.classList.toggle("is-zero", !hasAmount);
+      qrModePill.textContent = hasAmount ? `Dynamic • ৳${rawAmount}` : "Static QR";
 
-      amountText.textContent = rawAmount;
-      amountText.classList.remove("is-zero");
+      if (typeof qrcode !== "function") return;
 
-      if (typeof qrcode !== "function") {
-        qrBox.innerHTML = '<div class="qr-placeholder">QR library failed to load</div>';
-        return;
-      }
-
-      const payload = buildBanglaQrPayload(rawAmount);
+      const payload = buildBanglaQrPayload(hasAmount ? rawAmount : "");
       const qr = qrcode(0, "M");
       qr.addData(payload);
       qr.make();
