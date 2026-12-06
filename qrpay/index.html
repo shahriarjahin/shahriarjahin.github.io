@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bangla QR — Quick Pay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+      text-align: center;
+    }
+
+    .amount-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .currency {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #amount-input {
+      width: 100%;
+      height: 58px;
+      padding: 8px 16px 8px 42px;
+      font-family: inherit;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #amount-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12);
+    }
+
+    /* Hide number spinners */
+    #amount-input::-webkit-outer-spin-button,
+    #amount-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #amount-input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .qr-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      min-height: 224px;
+      min-width: 224px;
+    }
+
+    .qr-box svg {
+      width: 200px !important;
+      height: 200px !important;
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+
+    .qr-placeholder {
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 20px;
+    }
+
+    .amount-badge {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 26px;
+      margin-bottom: 4px;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="amount-wrap">
+      <span class="currency">৳</span>
+      <input
+        id="amount-input"
+        type="number"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        min="1"
+        step="1"
+        placeholder="0"
+        aria-label="Amount in BDT"
+        autofocus
+      />
+    </div>
+
+    <div id="qr-box" class="qr-box">
+      <div class="qr-placeholder">Enter amount</div>
+    </div>
+
+    <div id="amount-badge" class="amount-badge"></div>
+    <div class="hint">Scan with any banking / MFS app</div>
+  </main>
+
+  <script>
+    const amountInput = document.getElementById("amount-input");
+    const qrBox = document.getElementById("qr-box");
+    const amountBadge = document.getElementById("amount-badge");
+
+    function crc16Ccitt(str) {
+      let crc = 0xffff;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1;
+          crc &= 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function buildBanglaQrPayload(amount) {
+      const amtStr = String(amount);
+      const amtTag = "54" + String(amtStr.length).padStart(2, "0") + amtStr;
+      const baseWithoutCrc =
+        "000201" +
+        "010212" +
+        "26470009bd.com.jb0102000204013503169013520001414385" +
+        "52045111" +
+        "5303050" +
+        amtTag +
+        "5802BD" +
+        "5925MD._SHAHRIAR_MORSHED_JAHI" +
+        "6010THAKURGAON" +
+        "62410313S-B560-1449960720T1449966AB4B4E2F0D6C" +
+        "6304";
+      return baseWithoutCrc + crc16Ccitt(baseWithoutCrc);
+    }
+
+    function updateQr() {
+      const raw = amountInput.value.trim();
+      const amount = Number(raw);
+
+      if (!raw || !Number.isFinite(amount) || amount <= 0) {
+        qrBox.innerHTML = '<div class="qr-placeholder">Enter amount</div>';
+        amountBadge.textContent = "";
+        return;
+      }
+
+      if (typeof qrcode !== "function") {
+        qrBox.innerHTML = '<div class="qr-placeholder">QR library failed to load</div>';
+        return;
+      }
+
+      const cleanAmount = raw.replace(/^0+(?=\d)/, "");
+      const payload = buildBanglaQrPayload(cleanAmount);
+      const qr = qrcode(0, "M");
+      qr.addData(payload);
+      qr.make();
+      qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      amountBadge.textContent = `৳${cleanAmount}`;
+    }
+
+    amountInput.addEventListener("input", updateQr);
+  </script>
+</body>
+</html>
