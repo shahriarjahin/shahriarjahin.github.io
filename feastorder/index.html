@@ -641,23 +641,23 @@
       <div class="menu-grid">
         <div class="menu-item">
           <img src="images/kabuli-pulao.jpg" alt="কাবুলি পোলাও" loading="lazy" />
-          <div>কাবুলি পোলাও<span>Kabuli Pulao</span></div>
+          <div>কাবুলি পোলাও</div>
         </div>
         <div class="menu-item">
           <img src="images/chicken-rezala.jpg" alt="চিকেন রেজালা" loading="lazy" />
-          <div>চিকেন রেজালা<span>Chicken Rezala</span></div>
+          <div>চিকেন রেজালা</div>
         </div>
         <div class="menu-item">
           <img src="images/sabzi.jpg" alt="সবজি" loading="lazy" />
-          <div>সবজি<span>Vegetables</span></div>
+          <div>সবজি</div>
         </div>
         <div class="menu-item">
           <img src="images/shahi-dal.jpg" alt="শাহী ডাল" loading="lazy" />
-          <div>শাহী ডাল<span>Shahi Dal</span></div>
+          <div>শাহী ডাল</div>
         </div>
         <div class="menu-item">
           <img src="images/special-salad.jpg" alt="স্পেশাল সালাদ" loading="lazy" />
-          <div>স্পেশাল সালাদ<span>Special Salad</span></div>
+          <div>স্পেশাল সালাদ</div>
         </div>
       </div>
     </section>
@@ -772,13 +772,13 @@
             <rect x="3" y="14" width="7" height="7" />
             <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h1M20 14h1" />
           </svg>
-          <span>Bangla QR পেমেন্ট: ৳<span id="qr-pay-amount">0</span></span>
+          <span>বাংলা কিউআর পেমেন্ট: ৳<span id="qr-pay-amount">0</span></span>
         </h4>
-        <p>bKash / Nagad / Rocket / Bank অ্যাপ দিয়ে স্ক্যান করলে ৳<span id="qr-pay-amount-inline">0</span> অটোমেটিক বসবে:</p>
+        <p>বিকাশ / নগদ / রকেট / ব্যাংক অ্যাপ দিয়ে স্ক্যান করলে ৳<span id="qr-pay-amount-inline">0</span> অটোমেটিক বসবে:</p>
         <div id="dynamic-qr-container"></div>
         <div class="form-group qr-trx-group">
-          <label for="payment-trx">পেমেন্ট TrxID / শেষ ৪ ডিজিট (ঐচ্ছিক)</label>
-          <input type="text" id="payment-trx" placeholder="যেমন: TrxID বা শেষ ৪ ডিজিট" />
+          <label for="payment-trx">পেমেন্ট ট্রানজেকশন আইডি / শেষ ৪ ডিজিট (ঐচ্ছিক)</label>
+          <input type="text" id="payment-trx" placeholder="যেমন: ট্রানজেকশন আইডি বা শেষ ৪ ডিজিট" />
         </div>
       </div>
 
@@ -792,7 +792,7 @@
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
           </svg>
-          <span>হোয়াটসঅ্যাপে কনফার্ম করুন (Send via WhatsApp)</span>
+          <span>অর্ডার কনফার্ম করতে হোয়াটসঅ্যাপ বাটনে ক্লিক করুন</span>
         </a>
 
         <div class="action-row">
@@ -825,13 +825,13 @@
       male: [
         {
           id: "dine-in",
-          label: "ডাইন-ইন (Dine-in)",
+          label: "ডাইন-ইন",
           desc: "হল ডাইনিং-এ বসে খাওয়া",
           price: 60,
         },
         {
           id: "male-bowl",
-          label: "বাটি সহ — নিজে সংগ্রহ (With Bowl - Self Pickup)",
+          label: "বাটি সহ — নিজে সংগ্রহ",
           desc: "বাটি সহ খাবার (নিজে এসে সংগ্রহ করতে হবে)",
           price: 70,
         },
@@ -839,7 +839,7 @@
       female: [
         {
           id: "female-delivery",
-          label: "বাটি সহ ডেলিভারি (With Bowl - Delivery)",
+          label: "বাটি সহ ডেলিভারি",
           desc: "ছাত্রী হলে খাবার পৌঁছে দেওয়া হবে",
           price: 70,
         },
@@ -1041,7 +1041,7 @@
         const trx = trxInputEl.value.trim();
         const finalLines = [...msgLines];
         if (trx) {
-          finalLines.splice(finalLines.length - 2, 0, `• TrxID: ${trx}`);
+          finalLines.splice(finalLines.length - 2, 0, `• ট্রানজেকশন আইডি: ${trx}`);
         }
         currentMessageText = finalLines.join("\n");
         currentOrderPayload = {
