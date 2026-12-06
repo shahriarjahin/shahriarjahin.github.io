@@ -1,9 +1,10 @@
-const CACHE_NAME = "qrpay-offline-v6";
+const CACHE_NAME = "qrpay-offline-v7";
 const ASSETS = [
   "./",
   "./index.html",
   "./qrcode.min.js",
   "./bangla-qr-logo.png",
+  "./apple-touch-icon.png",
   "./payment-logos.png",
   "./manifest.json"
 ];
@@ -26,10 +27,25 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const isNav =
+    event.request.mode === "navigate" ||
+    event.request.url.endsWith("/qrpay/") ||
+    event.request.url.endsWith("/index.html");
+
+  if (isNav) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).catch(() => caches.match("./index.html"));
-    })
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
 });
