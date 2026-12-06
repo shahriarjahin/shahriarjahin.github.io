@@ -561,6 +561,14 @@
       margin-bottom: 0;
     }
 
+    .payment-logos {
+      display: block;
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      margin: 0 auto 10px;
+    }
+
     .recipient-bar {
       display: flex;
       align-items: center;
@@ -774,8 +782,9 @@
           </svg>
           <span>বাংলা কিউআর পেমেন্ট: ৳<span id="qr-pay-amount">0</span></span>
         </h4>
-        <p>বিকাশ / নগদ / রকেট / ব্যাংক অ্যাপ দিয়ে স্ক্যান করলে ৳<span id="qr-pay-amount-inline">0</span> অটোমেটিক বসবে:</p>
+        <p>যেকোনো ব্যাংকিং অ্যাপ দিয়ে স্ক্যান করুন</p>
         <div id="dynamic-qr-container"></div>
+        <img src="images/payment-logos.png" alt="NPSB, BanglaQR, bKash, Rocket, Nagad" class="payment-logos" />
         <div class="form-group qr-trx-group">
           <label for="payment-trx">পেমেন্ট ট্রানজেকশন আইডি / শেষ ৪ ডিজিট (ঐচ্ছিক)</label>
           <input type="text" id="payment-trx" placeholder="যেমন: ট্রানজেকশন আইডি বা শেষ ৪ ডিজিট" />
@@ -1032,7 +1041,6 @@
       const sheetNote = note ? `[${selectedMeal.label}] ${note}` : `[${selectedMeal.label}]`;
 
       document.getElementById("qr-pay-amount").textContent = grandTotal;
-      document.getElementById("qr-pay-amount-inline").textContent = grandTotal;
       renderBanglaQr(grandTotal);
       const trxInputEl = document.getElementById("payment-trx");
       trxInputEl.value = "";
