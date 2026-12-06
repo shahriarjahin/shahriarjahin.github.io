@@ -1225,7 +1225,6 @@
           color: cfg.transparentBg ? "transparent" : cfg.bgColor,
         },
         imageOptions: {
-          crossOrigin: "anonymous",
           margin: cfg.logoMargin,
           imageSize: cfg.logoSize / 100,
           hideBackgroundDots: cfg.hideDots,
@@ -1253,6 +1252,15 @@
         } else {
           qrStyling.update(opts);
         }
+        requestAnimationFrame(() => {
+          const svg = qrBox.querySelector("svg");
+          if (svg && !svg.getAttribute("viewBox")) {
+            const w = svg.getAttribute("width") || 340;
+            const h = svg.getAttribute("height") || 340;
+            svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+            svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+          }
+        });
         return;
       }
 
