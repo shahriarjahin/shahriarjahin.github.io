@@ -502,6 +502,42 @@
       margin-bottom: 0;
     }
 
+    .qr-pay-box {
+      background: #fff;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .qr-pay-box h4 {
+      color: var(--maroon);
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+    }
+
+    .qr-pay-box p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .qr-pay-box img {
+      width: 210px;
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid #eadcc5;
+      padding: 6px;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+
+    .qr-trx-group {
+      text-align: left;
+      margin-bottom: 0;
+    }
+
     .recipient-box {
       display: flex;
       align-items: center;
@@ -693,6 +729,16 @@
       </table>
 
       <div class="buyer-summary" id="review-buyer"></div>
+
+      <div class="qr-pay-box">
+        <h4>💳 পেমেন্ট করুন (Bangla QR): ৳<span id="qr-pay-amount">0</span></h4>
+        <p>যেকোনো MFS / ব্যাংক অ্যাপ (bKash, Nagad, Rocket, Bank) দিয়ে QR স্ক্যান করে পেমেন্ট করুন:</p>
+        <img src="images/bangla-qr.jpg" alt="Bangla QR Payment" />
+        <div class="form-group qr-trx-group">
+          <label for="payment-trx">পেমেন্ট TrxID / শেষ ৪ ডিজিট (ঐচ্ছিক)</label>
+          <input type="text" id="payment-trx" placeholder="যেমন: TrxID বা শেষ ৪ ডিজিট (যদি পেমেন্ট করে থাকেন)" />
+        </div>
+      </div>
 
       <div class="recipient-box">
         <span>📲 হোয়াটসঅ্যাপে পাঠানো হবে:</span>
@@ -947,17 +993,31 @@
 
       const sheetNote = note ? `[${selectedMeal.label}] ${note}` : `[${selectedMeal.label}]`;
 
-      currentMessageText = msgLines.join("\n");
-      currentOrderPayload = {
-        name,
-        hall,
-        phone,
-        qty,
-        total: grandTotal,
-        note: sheetNote,
-      };
+      document.getElementById("qr-pay-amount").textContent = grandTotal;
+      const trxInputEl = document.getElementById("payment-trx");
+      trxInputEl.value = "";
+
+      function syncTrxAndLinks() {
+        const trx = trxInputEl.value.trim();
+        const finalLines = [...msgLines];
+        if (trx) {
+          finalLines.splice(finalLines.length - 1, 0, `• পেমেন্ট তথ্য (TrxID): ${trx}`);
+        }
+        currentMessageText = finalLines.join("\n");
+        currentOrderPayload = {
+          name,
+          hall,
+          phone,
+          qty,
+          total: grandTotal,
+          note: trx ? `${sheetNote} | Trx: ${trx}` : sheetNote,
+        };
+        waSendBtnEl.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(currentMessageText)}`;
+      }
+
+      trxInputEl.oninput = syncTrxAndLinks;
       orderLogged = false;
-      waSendBtnEl.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(currentMessageText)}`;
+      syncTrxAndLinks();
 
       copyToastEl.textContent = "";
       orderViewEl.classList.add("hidden");
