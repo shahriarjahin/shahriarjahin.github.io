@@ -514,35 +514,22 @@
       <section class="card">
         <div class="section-title">🎟️ মিল সিলেক্ট করুন (Select Meal)</div>
 
-        <div class="meal-option" id="opt-guest">
-          <div class="meal-info">
-            <h3>গেস্ট মিল (Guest Meal)</h3>
-            <p>হল ডাইনিং / সাধারণ মিল</p>
-            <span class="price-tag">৳60 / মিল</span>
-          </div>
-          <div class="stepper">
-            <button type="button" aria-label="Decrease Guest Meal" onclick="changeQty('guest', -1)">−</button>
-            <input type="number" id="qty-guest" value="0" min="0" max="50" readonly />
-            <button type="button" aria-label="Increase Guest Meal" onclick="changeQty('guest', 1)">+</button>
-          </div>
-        </div>
-
-        <div class="meal-option" id="opt-bowl">
+        <div class="meal-option active" id="opt-bowl">
           <div class="meal-info">
             <h3>বাটি সহ (With Bowl)</h3>
-            <p>পার্সেল / বাটিসহ খাবার</p>
+            <p>পার্সেল / বাটিসহ খাবার (অনলাইন অর্ডার)</p>
             <span class="price-tag">৳70 / মিল</span>
           </div>
           <div class="stepper">
-            <button type="button" aria-label="Decrease With Bowl" onclick="changeQty('bowl', -1)">−</button>
-            <input type="number" id="qty-bowl" value="0" min="0" max="50" readonly />
-            <button type="button" aria-label="Increase With Bowl" onclick="changeQty('bowl', 1)">+</button>
+            <button type="button" aria-label="Decrease With Bowl" onclick="changeQty(-1)">−</button>
+            <input type="number" id="qty-bowl" value="1" min="1" max="50" readonly />
+            <button type="button" aria-label="Increase With Bowl" onclick="changeQty(1)">+</button>
           </div>
         </div>
 
         <div class="total-bar">
-          <span>মোট পরিমাণ: <span id="total-qty">0</span> টি</span>
-          <span>মোট মূল্য: ৳<span id="total-price">0</span></span>
+          <span>মোট পরিমাণ: <span id="total-qty">1</span> টি</span>
+          <span>মোট মূল্য: ৳<span id="total-price">70</span></span>
         </div>
       </section>
 
@@ -625,19 +612,14 @@
   </div>
 
   <script>
-    const PRICES = {
-      guest: 60,
-      bowl: 70,
-    };
+    const BOWL_PRICE = 70;
 
     // Jahin's WhatsApp number with Bangladesh country code (88)
     const WHATSAPP_NUMBER = "8801780747676";
 
-    const qtyGuestEl = document.getElementById("qty-guest");
     const qtyBowlEl = document.getElementById("qty-bowl");
     const totalQtyEl = document.getElementById("total-qty");
     const totalPriceEl = document.getElementById("total-price");
-    const optGuestEl = document.getElementById("opt-guest");
     const optBowlEl = document.getElementById("opt-bowl");
     const formErrorEl = document.getElementById("form-error");
 
@@ -650,23 +632,19 @@
 
     let currentMessageText = "";
 
-    function changeQty(type, delta) {
-      const input = type === "guest" ? qtyGuestEl : qtyBowlEl;
-      const next = Math.max(0, Math.min(50, Number(input.value) + delta));
-      input.value = next;
+    function changeQty(delta) {
+      const next = Math.max(1, Math.min(50, Number(qtyBowlEl.value) + delta));
+      qtyBowlEl.value = next;
       updateTotals();
     }
 
     function updateTotals() {
-      const g = Number(qtyGuestEl.value);
       const b = Number(qtyBowlEl.value);
-      const totalQty = g + b;
-      const totalPrice = g * PRICES.guest + b * PRICES.bowl;
+      const totalPrice = b * BOWL_PRICE;
 
-      totalQtyEl.textContent = totalQty;
+      totalQtyEl.textContent = b;
       totalPriceEl.textContent = totalPrice;
 
-      optGuestEl.classList.toggle("active", g > 0);
       optBowlEl.classList.toggle("active", b > 0);
     }
 
@@ -692,14 +670,13 @@
       e.preventDefault();
       clearError();
 
-      const guestQty = Number(qtyGuestEl.value);
       const bowlQty = Number(qtyBowlEl.value);
       const name = document.getElementById("buyer-name").value.trim();
       const room = document.getElementById("buyer-room").value.trim();
       const phone = document.getElementById("buyer-phone").value.trim();
       const note = document.getElementById("buyer-note").value.trim();
 
-      if (guestQty + bowlQty === 0) {
+      if (bowlQty < 1) {
         showError("অনুগ্রহ করে অন্তত ১টি মিল সিলেক্ট করুন।");
         return;
       }
@@ -716,54 +693,34 @@
         return;
       }
 
-      const guestTotal = guestQty * PRICES.guest;
-      const bowlTotal = bowlQty * PRICES.bowl;
-      const grandTotal = guestTotal + bowlTotal;
+      const grandTotal = bowlQty * BOWL_PRICE;
 
-      // Populate review table
-      let rowsHtml = "";
       const msgLines = [
         "*শহীদ তাজউদ্দীন আহমদ হল এর ফিস্ট — অর্ডার*",
         "তারিখ: ৯ ডিসেম্বর ২০২৬ (রাত)",
         "------------------------",
+        `• বাটি সহ (With Bowl): ${bowlQty} টি × ৳${BOWL_PRICE} = ৳${grandTotal}`,
+        `*মোট মূল্য: ৳${grandTotal}*`,
+        "------------------------",
+        `নাম: ${name}`,
+        `রুম/হল: ${room}`,
+        `ফোন: ${phone}`,
       ];
-
-      if (guestQty > 0) {
-        rowsHtml += `
-          <tr>
-            <td>গেস্ট মিল (৳60)</td>
-            <td>${guestQty} টি</td>
-            <td>৳${guestTotal}</td>
-          </tr>`;
-        msgLines.push(`• গেস্ট মিল: ${guestQty} টি × ৳60 = ৳${guestTotal}`);
-      }
-
-      if (bowlQty > 0) {
-        rowsHtml += `
-          <tr>
-            <td>বাটি সহ (৳70)</td>
-            <td>${bowlQty} টি</td>
-            <td>৳${bowlTotal}</td>
-          </tr>`;
-        msgLines.push(`• বাটি সহ: ${bowlQty} টি × ৳70 = ৳${bowlTotal}`);
-      }
-
-      rowsHtml += `
-        <tr class="total-row">
-          <td>মোট (Total)</td>
-          <td>${guestQty + bowlQty} টি</td>
-          <td>৳${grandTotal}</td>
-        </tr>`;
-      reviewItemsEl.innerHTML = rowsHtml;
-
-      msgLines.push(`*মোট মূল্য: ৳${grandTotal}*`);
-      msgLines.push("------------------------");
-      msgLines.push(`নাম: ${name}`);
-      msgLines.push(`রুম/হল: ${room}`);
-      msgLines.push(`ফোন: ${phone}`);
       if (note) {
         msgLines.push(`নোট: ${note}`);
       }
+
+      reviewItemsEl.innerHTML = `
+        <tr>
+          <td>বাটি সহ (With Bowl — ৳${BOWL_PRICE})</td>
+          <td>${bowlQty} টি</td>
+          <td>৳${grandTotal}</td>
+        </tr>
+        <tr class="total-row">
+          <td>মোট (Total)</td>
+          <td>${bowlQty} টি</td>
+          <td>৳${grandTotal}</td>
+        </tr>`;
 
       // Populate buyer summary
       reviewBuyerEl.innerHTML = `
