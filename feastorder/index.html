@@ -423,6 +423,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       gap: 8px;
       transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease;
     }
@@ -786,8 +787,9 @@
         <div id="dynamic-qr-container"></div>
         <img src="images/payment-logos.png" alt="NPSB, BanglaQR, bKash, Rocket, Nagad" class="payment-logos" />
         <div class="form-group qr-trx-group">
-          <label for="payment-trx">পেমেন্ট ট্রানজেকশন আইডি / শেষ ৪ ডিজিট (ঐচ্ছিক)</label>
-          <input type="text" id="payment-trx" placeholder="যেমন: ট্রানজেকশন আইডি বা শেষ ৪ ডিজিট" />
+          <label for="payment-trx">পেমেন্ট ট্রানজেকশন আইডি / শেষ ৪ ডিজিট <span class="required">*</span></label>
+          <input type="text" id="payment-trx" placeholder="যেমন: ট্রানজেকশন আইডি বা শেষ ৪ ডিজিট" required />
+          <div id="trx-error" class="error-msg" role="alert"></div>
         </div>
       </div>
 
@@ -798,10 +800,10 @@
 
       <div class="action-stack">
         <a id="wa-send-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1-2.41.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.14.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z" />
           </svg>
-          <span>অর্ডার কনফার্ম করতে হোয়াটসঅ্যাপ বাটনে ক্লিক করুন</span>
+          <span>অর্ডার কনফার্ম করতে এখানে ক্লিক করুন</span>
         </a>
 
         <div class="action-row">
@@ -1043,10 +1045,17 @@
       document.getElementById("qr-pay-amount").textContent = grandTotal;
       renderBanglaQr(grandTotal);
       const trxInputEl = document.getElementById("payment-trx");
+      const trxErrorEl = document.getElementById("trx-error");
       trxInputEl.value = "";
+      trxErrorEl.style.display = "none";
+      trxErrorEl.textContent = "";
 
       function syncTrxAndLinks() {
         const trx = trxInputEl.value.trim();
+        if (trx) {
+          trxErrorEl.style.display = "none";
+          trxErrorEl.textContent = "";
+        }
         const finalLines = [...msgLines];
         if (trx) {
           finalLines.splice(finalLines.length - 2, 0, `• ট্রানজেকশন আইডি: ${trx}`);
@@ -1073,7 +1082,16 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    waSendBtnEl.addEventListener("click", function () {
+    waSendBtnEl.addEventListener("click", function (e) {
+      const trxInputEl = document.getElementById("payment-trx");
+      const trxErrorEl = document.getElementById("trx-error");
+      if (!trxInputEl.value.trim()) {
+        e.preventDefault();
+        trxErrorEl.textContent = "অনুগ্রহ করে পেমেন্ট ট্রানজেকশন আইডি বা শেষ ৪ ডিজিট দিন।";
+        trxErrorEl.style.display = "block";
+        trxInputEl.focus();
+        return;
+      }
       if (!currentOrderPayload || orderLogged) return;
       orderLogged = true;
       fetch(SHEET_WEBHOOK_URL, {
